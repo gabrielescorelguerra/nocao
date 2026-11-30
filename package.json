@@ -31,6 +31,7 @@
     "eslint-config-expo": "^58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.16",
+    "mapshaper": "^0.8.15",
     "react-dom": "19.3.0",
     "react-native-web": "^0.21.4",
     "tsx": "^4.23.15",
@@ -42,7 +43,11 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "eslint . && tsc --noEmit && tsx scripts/lint-design.ts",
-    "test": "jest"
+    "test": "jest",
+    "data:cities": "tsx scripts/build-cities.ts",
+    "data:states": "tsx scripts/build-states.ts",
+    "data:routes": "NODE_USE_ENV_PROXY=1 tsx scripts/build-routes.ts",
+    "data": "npm run data:cities && npm run data:states && npm run data:routes"
   },
   "private": true,
   "jest": {
