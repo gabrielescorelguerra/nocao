@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -6,16 +6,15 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { screenMargin, space, ThemeProvider, touch, useTheme, useWindowWidth } from '@/theme';
 import { AnswerPanel } from '@/components/AnswerPanel';
-import { Botao } from '@/components/Botao';
 import { FeedbackPanel } from '@/components/FeedbackPanel';
 import { Ficha } from '@/components/Ficha';
-import { Marco } from '@/components/Marco';
-import { Quantidade } from '@/components/Quantidade';
+import { Resultado } from '@/components/Resultado';
 import { Fechar } from '@/pictograms';
-import { answer, next, startSession, summarize, type RoundBase, type Session } from '@/engine/session';
+import { answer, next, startSession, type RoundBase, type Session } from '@/engine/session';
+import { buildResult } from '@/engine/result';
 import { revealPlan } from '@/engine/reveal';
 import { isMosca } from '@/engine/scoring';
-import { useGameProgress } from '@/engine/store';
+import { progressStore, useGameProgress } from '@/engine/store';
 import { useReveal } from '@/hooks/useReveal';
 import { gameById } from '@/games/registry';
 import type { GameDefinition } from '@/games/types';
@@ -23,12 +22,13 @@ import type { GameDefinition } from '@/games/types';
 type Action = { type: 'answer'; guess: number } | { type: 'next' };
 const reduce = (s: Session<RoundBase>, a: Action) => (a.type === 'answer' ? answer(s, a.guess) : next(s));
 
-function Sessao({ game, level }: { game: GameDefinition; level: number }) {
+function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number; onAgain: () => void }) {
   const t = useTheme();
   const reduced = useReducedMotion();
   const width = useWindowWidth() - 2 * screenMargin;
   const progress = useGameProgress(game.id);
   const levelDef = game.levels[level - 1];
+  const [unlockedBefore] = useState(progress.unlocked); // nível mais alto liberado antes desta sessão
   const mode = levelDef.answer.kind === 'choices' ? 'choice' : 'numeric';
 
   const [state, dispatch] = useReducer(reduce, undefined, () =>
@@ -45,15 +45,31 @@ function Sessao({ game, level }: { game: GameDefinition; level: number }) {
   }, [revealed, last]);
 
   const Stage = game.Stage;
-  const total = summarize(state.answers).total;
+  const done = state.phase === 'done';
+  const result = useMemo(
+    () => (done ? buildResult(state.answers, state.rounds, { level, levelCount: game.levels.length, unlockedBefore }) : null),
+    [done, state.answers, state.rounds, level, game.levels.length, unlockedBefore],
+  );
 
-  if (state.phase === 'done') {
+  // Grava o progresso uma única vez, quando a sessão termina.
+  const saved = useRef(false);
+  useEffect(() => {
+    if (!result || saved.current) return;
+    saved.current = true;
+    progressStore().record(game.id, level, game.levels.length, result.summary, state.rounds.map((r) => r.id));
+  }, [result, game.id, game.levels.length, level, state.rounds]);
+
+  if (done && result) {
+    const byId = new Map(state.rounds.map((r) => [r.id, r]));
+    const nextLevel = result.progression.kind === 'unlocked' ? result.progression.nextLevel : undefined;
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: t.paper }}>
-        <View style={{ flex: 1, padding: screenMargin, gap: space.s6, justifyContent: 'center' }}>
-          <Marco rotulo="Total da sessão"><Quantidade value={total} unit="pts" step="s40" decimals={0} /></Marco>
-          <Botao rotulo="Caderno" placa onPress={() => router.replace({ pathname: '/jogo/[id]', params: { id: game.id } })} />
-        </View>
+        <Resultado result={result} unit={game.unit} placa={game.alternativaPlaca} nextLevel={nextLevel}
+          insight={game.biasInsight?.(state.rounds, state.answers)}
+          worst={result.worst.map((w) => ({ label: game.roundLabel(byId.get(w.roundId)!), guess: w.guess, real: w.real, signedRel: w.signedRel }))}
+          onNextLevel={() => router.replace({ pathname: '/jogo/[id]/sessao', params: { id: game.id, level: String(nextLevel) } })}
+          onAgain={onAgain}
+          onExit={() => router.replace({ pathname: '/jogo/[id]', params: { id: game.id } })} />
       </SafeAreaView>
     );
   }
@@ -86,7 +102,8 @@ function Sessao({ game, level }: { game: GameDefinition; level: number }) {
 export default function SessaoRoute() {
   const { id, level } = useLocalSearchParams<{ id: string; level: string }>();
   const game = gameById(String(id));
-  const [n] = useState(() => Math.max(1, Number(level) || 1));
+  const [run, setRun] = useState(0); // "Jogar de novo" remonta a sessão, sorteando outras rodadas
+  const n = Math.max(1, Number(level) || 1);
   if (!game || n > game.levels.length) return null;
-  return <ThemeProvider accent={game.id}><Sessao game={game} level={n} /></ThemeProvider>;
+  return <ThemeProvider accent={game.id}><Sessao key={`${n}:${run}`} game={game} level={n} onAgain={() => setRun((r) => r + 1)} /></ThemeProvider>;
 }

@@ -1,6 +1,8 @@
 import { seeded } from '@/engine/rng';
 import { anchor, cities, cityOf, pairs, states } from './data';
 import { KM_PER_UNIT, pathLength } from './geo';
+import { biasInsight, roundLabel } from './insight';
+import { answer, next, startSession } from '@/engine/session';
 import { pickLabelPlacement } from './labels';
 import { contextNote } from './note';
 import { generateRounds, MAX_PLAUSIBLE_KM, maxTier, RULER_MAX_KM } from './rounds';
@@ -107,4 +109,21 @@ describe('rótulos do mapa', () => {
 test('alternativas nunca passam do máximo plausível, em nenhum par', () => {
   for (const level of [1, 2]) for (let s = 0; s < 30; s++)
     generateRounds(level, 10, { rand: seeded(s), due: [] }).forEach((r) => r.choices!.forEach((c) => expect(c).toBeLessThanOrEqual(MAX_PLAUSIBLE_KM)));
+});
+
+describe('viés por tamanho do trajeto', () => {
+  const rounds = generateRounds(4, 40, { rand: seeded(11), due: [] });
+  const play = (factor: (km: number) => number) => {
+    let s = startSession(rounds, 'numeric');
+    for (const r of rounds) s = next(answer(s, r.answer * factor(r.answer)));
+    return s.answers;
+  };
+  test('subestimar só os longos', () => {
+    expect(biasInsight(rounds, play((km) => (km > 1500 ? 0.7 : 1)))).toBe('Você tende a subestimar trajetos longos.');
+  });
+  test('superestimar só os curtos', () => {
+    expect(biasInsight(rounds, play((km) => (km < 400 ? 1.4 : 1)))).toBe('Você tende a superestimar trajetos curtos.');
+  });
+  test('sem viés, sem frase', () => expect(biasInsight(rounds, play(() => 1))).toBeUndefined());
+  test('rótulo da rodada', () => expect(roundLabel(rounds[0])).toMatch(/ \u2192 /));
 });

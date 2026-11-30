@@ -8,8 +8,22 @@ export function memoryKV(): KV {
   return { getString: (k) => m.get(k), set: (k, v) => void m.set(k, v) };
 }
 
-/** MMKV no app. Se o módulo nativo não existir (web, testes), cai em memória: o app continua funcionando. */
+/** localStorage (web). Falha em modo privado/sem permissão: quem chama cai em memória. */
+function webKV(): KV | undefined {
+  try {
+    const ls = (globalThis as { localStorage?: Storage }).localStorage;
+    if (!ls) return undefined;
+    ls.setItem('nocao:probe', '1'); ls.removeItem('nocao:probe');
+    return { getString: (k) => ls.getItem(k) ?? undefined, set: (k, v) => ls.setItem(k, v) };
+  } catch {
+    return undefined;
+  }
+}
+
+/** MMKV no app. Sem módulo nativo: localStorage (web) ou memória (testes): o app continua funcionando. */
 export function defaultKV(): KV {
+  const web = webKV();
+  if (web) return web;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
