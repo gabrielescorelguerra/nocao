@@ -64,27 +64,42 @@ Instrutor técnico: direto, seco, frases curtas, sempre número e unidade. Sem e
 
 Tela `/_style` (`app/_style.tsx`) com alternância de tema e de ficha. Capturas em `docs/style-tile/` (360 dp, claro e escuro).
 
-## Checagem anti-"vibecodado" (style tile)
+## Checagem anti-"vibecodado" (passo 8, tela por tela)
 
-| # | Regra | Estado |
+Telas conferidas: Início, Níveis, Sessão (níveis 1 a 5, pergunta e revelação), Resultado e Style tile. Método: `lint-design` (regras 1, 3, 4, 8 e pesos), testes de contraste, auditoria automática no build web (estouro horizontal e alvos de toque < 48 dp em cada tela) e olho nas capturas.
+
+| # | Regra | Resultado |
 |---|---|---|
-| 1 | Nada de hex/tamanho/raio/espaço fora de `src/theme/` | ok, imposto por `lint-design`. Geometria interna de SVG (coordenadas de instrumentos) usa números literais por ser desenho, não token |
-| 2 | Um acento por tela + `mark` | ok. Na amostra de cores aparecem os 6 acentos, só como swatches, exceção declarada no título da seção |
-| 3 | Sem gradiente/sombra/blur/glow | ok, imposto por lint |
-| 4 | Só raios 0 e 4 | ok |
-| 5 | Sem card dentro de card | ok |
-| 6 | Sem ícone em quadradinho/círculo acima de título | ok. O pictograma da Ficha é um bloco de acento do carimbo, não um ícone solto |
+| 1 | Nada de hex/tamanho/raio/espaço fora de `src/theme/` | ok. Imposto por `lint-design`. Exceções declaradas: geometria de desenho SVG (coordenadas de instrumentos e mapa) e as duas cores espelhadas em `app.config.ts` (teste garante igualdade com o tema) |
+| 2 | Um acento por tela, mais `mark` | ok. Início não usa acento (pictograma em `ink`); Níveis, Sessão e Resultado usam só o verde de Distâncias. O Style tile mostra os 6 como amostra, declarado |
+| 3 | Sem gradiente, sombra, blur, glow | ok (lint) |
+| 4 | Só raios 0 e 4 dp | ok (lint) |
+| 5 | Sem card dentro de card | ok. Marco, Ficha e instrumentos são blocos de primeiro nível; nenhum fica dentro de outro |
+| 6 | Sem ícone em quadradinho/círculo acima de título | ok. O pictograma só aparece no carimbo da Ficha e ao lado do nome no índice |
 | 7 | Sem anel, confete, troféu, estrela, mascote | ok |
-| 8 | Só Overpass, Overpass Mono, Source Serif 4 | ok, imposto por lint |
-| 9 | Número com unidade em Mono tabular, formato BR | ok. Corrigido bug em que `formatNumber` removia zeros de inteiros (10 virava "1"); coberto por teste |
-| 10 | Máx. 2 pesos por tela | ok (600 e 800) |
-| 11 | Índice de caderno na tela inicial | ok: linhas com pictograma, nome, nível e melhor resultado, separadas por filetes; sem acento (o acento só aparece dentro da ficha) |
+| 8 | Só Overpass, Overpass Mono e Source Serif 4 | ok (lint) |
+| 9 | Número com unidade em Mono tabular, formato BR | ok nos valores, cotas, alternativas, contador, régua de erro e listas. **Corrigido:** a frase de resultado do nível 3 estava em Overpass. Frases corridas (nota serifada de contexto, texto de viés e de progressão) mantêm a fonte da frase, por especificação |
+| 10 | Máx. 2 pesos por tela | ok: só existem 600 e 800 |
+| 11 | Índice de caderno | ok |
 | 12 | Sem skeleton/shimmer | ok |
-| 13 | Dados reais | ok (Chapecó SC, 1.284 km, 50 L / 200 ml) |
-| 14 | Alvos ≥ 48dp e AA nos dois temas | AA ok por teste automatizado. Alvos: botões 56dp, teclas 56dp. Os botões da amostra de fichas ficaram com ≥ 56dp |
-| 15 | Um foco por tela | ok (style tile é catálogo, sem foco único por natureza) |
+| 13 | Dados reais | ok: 149 cidades reais, distâncias reais |
+| 14 | Alvos ≥ 48 dp, AA nos dois temas | ok. Auditoria em 11 telas × 5 configurações: 0 alvos pequenos. **Corrigido:** o link "Caderno" nos Níveis tinha ~20 dp de altura. AA por teste automatizado |
+| 15 | Um foco por tela | ok: pergunta/palco na sessão, lista no índice, total no resultado |
 
-Limitações desta etapa: as capturas vêm de um build web (Chromium) porque não há emulador Android neste ambiente. Os instrumentos do tile são estáticos; o arrasto entra com o jogo. O comportamento nativo (haptics, springs) ainda não foi visto num aparelho.
+### Matriz de verificação (build web, Chromium)
+
+| Configuração | Resultado |
+|---|---|
+| 360×640, claro e escuro | ok em todas as telas |
+| Fonte 1,5× e 2× (simulada) | ok depois das correções abaixo; conteúdo longo rola |
+| Tablet 800×1280 e tela larga 1280×800 | ok: coluna de conteúdo limitada a 560 dp e centrada |
+| Reduzir movimento | ok: revelação instantânea, fade de 150 ms |
+
+Correções feitas nesta etapa: nome do jogo quebrando no meio da palavra no índice com fonte grande (nível e melhor resultado foram para linha própria); Ficha empurrando o botão fechar para fora da tela; rótulos de mapa escalando com a fonte (texto de SVG não acompanha a fonte do sistema, então usa `svgFont` fixo); sessão agora rola quando o texto cresce; coluna máxima de 560 dp.
+
+### O que só um aparelho real confirma
+
+Haptics, springs nativos, MMKV, fonte do sistema de verdade (a simulação multiplica a escala dos tokens), gesto da régua com o dedo, e o ícone adaptativo nas máscaras de cada fabricante.
 
 ## Jogo Distâncias: decisões de tela (passo 6)
 

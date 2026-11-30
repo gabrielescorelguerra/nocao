@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useColorScheme, useWindowDimensions } from 'react-native';
 import { accents, base, type AccentId, type BaseColors } from './colors';
+import { maxColumn } from './tokens';
 
 export * from './tokens';
 export { accents, base } from './colors';
@@ -32,5 +33,5 @@ export function ThemeProvider({ accent, scheme, children }: { accent: AccentId; 
 
 export const useTheme = () => useContext(Ctx);
 
-/** Largura da janela em dp (o jogo desenha instrumentos e mapa nessa largura menos as margens). */
-export const useWindowWidth = () => useWindowDimensions().width;
+/** Largura da coluna de conteúdo: a janela, limitada a `maxColumn`. Instrumentos e mapa usam isso menos as margens. */
+export const useColumnWidth = () => Math.min(useWindowDimensions().width, maxColumn);

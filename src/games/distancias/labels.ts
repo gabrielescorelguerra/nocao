@@ -1,4 +1,4 @@
-import { size } from '@/theme/tokens';
+import { svgFont } from '@/theme/tokens';
 import { label, type City } from './data';
 
 type Side = 'start' | 'end';
@@ -20,9 +20,9 @@ export function pickLabelPlacement(a: City, b: City, u: (dp: number) => number, 
     return order.flatMap((side) => [u(4), -u(8), u(17)].map((y) => ({ side, y })));
   };
   const box = (c: City, o: Opt): Box => {
-    const w = label(c).length * u(size.s12) * GLYPH_EM;
+    const w = label(c).length * u(svgFont) * GLYPH_EM;
     const x0 = o.side === 'start' ? c.x + u(8) : c.x - u(8) - w;
-    return { x0, x1: x0 + w, y0: c.y + o.y - u(size.s12), y1: c.y + o.y + u(3) };
+    return { x0, x1: x0 + w, y0: c.y + o.y - u(svgFont), y1: c.y + o.y + u(3) };
   };
   const overflow = (bx: Box) =>
     Math.max(0, view.x - bx.x0) + Math.max(0, bx.x1 - (view.x + view.w)) + Math.max(0, view.y - bx.y0) + Math.max(0, bx.y1 - (view.y + view.h));

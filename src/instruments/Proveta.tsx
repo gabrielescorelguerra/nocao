@@ -1,5 +1,5 @@
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
-import { border, font, size, useTheme } from '@/theme';
+import { border, font, svgFont, useTheme } from '@/theme';
 import { GradeTecnica } from '@/components/GradeTecnica';
 import { View } from 'react-native';
 import { formatNumber } from '@/units/format';
@@ -28,7 +28,7 @@ function Graduacao({ y, v, colX, color, muted }: { y: number; v: number; colX: n
   return (
     <>
       <Line x1={colX - 10} y1={y} x2={colX} y2={y} stroke={color} strokeWidth={border.ink} />
-      <SvgText x={colX - 14} y={y + 4} fontSize={size.s12} fontFamily={font.mono} fill={muted} textAnchor="end">{formatNumber(v, 0)}</SvgText>
+      <SvgText x={colX - 14} y={y + 4} fontSize={svgFont} fontFamily={font.mono} fill={muted} textAnchor="end">{formatNumber(v, 0)}</SvgText>
     </>
   );
 }

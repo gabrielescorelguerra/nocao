@@ -18,7 +18,7 @@ export function Teclado({ unidade, onKey, onSubmit, submitLabel = 'Responder', c
     <Pressable key={k} accessibilityRole="button" accessibilityLabel={k === '<' ? 'Apagar' : k === ',' ? 'Vírgula' : k}
       onPress={() => { Haptics.selectionAsync().catch(() => {}); onKey?.(k); }}
       style={[base, { flex: 1, borderColor: t.ink, backgroundColor: t.paperRaised }]}>
-      {k === '<' ? <Fechar size={20} color={t.ink} /> : <Text style={{ fontFamily: font.mono, fontSize: size.s28, color: t.ink }}>{k}</Text>}
+      {k === '<' ? <Fechar size={20} color={t.ink} /> : <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: font.mono, fontSize: size.s28, color: t.ink }}>{k}</Text>}
     </Pressable>
   );
   return (

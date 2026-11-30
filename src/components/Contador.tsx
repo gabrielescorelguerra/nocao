@@ -20,7 +20,7 @@ function Digito({ d, delay, play, instant }: { d: number; delay: number; play: b
     <View style={{ height: LINE, overflow: 'hidden' }}>
       <Animated.View style={style}>
         {Array.from({ length: 10 }, (_, i) => (
-          <Text key={i} style={{ height: LINE, lineHeight: LINE, fontFamily: font.mono, fontSize: size.s40, color: t.ink }}>{i}</Text>
+          <Text key={i} allowFontScaling={false} style={{ height: LINE, lineHeight: LINE, fontFamily: font.mono, fontSize: size.s40, color: t.ink }}>{i}</Text>
         ))}
       </Animated.View>
     </View>
@@ -35,8 +35,8 @@ export function Contador({ value, unit, decimals = 0, play = true, instant = fal
     <View style={{ flexDirection: 'row', alignItems: 'flex-end' }} accessible accessibilityLabel={`${formatNumber(value, decimals)} ${unit}`}>
       {chars.map((c, i) => /\d/.test(c)
         ? <Digito key={i} d={Number(c)} delay={i * 40} play={play} instant={instant} />
-        : <Text key={i} style={{ fontFamily: font.mono, fontSize: size.s40, lineHeight: LINE, color: t.ink }}>{c}</Text>)}
-      <Text style={{ fontFamily: font.mono, fontSize: size.s20, lineHeight: LINE, color: t.inkMuted }}>{THIN_SPACE + unit}</Text>
+        : <Text key={i} allowFontScaling={false} style={{ fontFamily: font.mono, fontSize: size.s40, lineHeight: LINE, color: t.ink }}>{c}</Text>)}
+      <Text allowFontScaling={false} style={{ fontFamily: font.mono, fontSize: size.s20, lineHeight: LINE, color: t.inkMuted }}>{THIN_SPACE + unit}</Text>
     </View>
   );
 }

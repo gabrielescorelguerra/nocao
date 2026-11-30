@@ -34,6 +34,7 @@
     "mapshaper": "^0.8.15",
     "react-dom": "19.3.0",
     "react-native-web": "^0.21.4",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
@@ -47,7 +48,8 @@
     "data:cities": "tsx scripts/build-cities.ts",
     "data:states": "tsx scripts/build-states.ts",
     "data:routes": "NODE_USE_ENV_PROXY=1 tsx scripts/build-routes.ts",
-    "data": "npm run data:cities && npm run data:states && npm run data:routes"
+    "data": "npm run data:cities && npm run data:states && npm run data:routes",
+    "icons": "tsx scripts/build-icons.ts"
   },
   "private": true,
   "jest": {

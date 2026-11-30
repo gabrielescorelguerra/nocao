@@ -16,7 +16,7 @@ export function Stage({ round, level, revealed, width }: { round: DistRound; lev
   const showMap = level <= 4 || revealed;
   const route = level <= 3 || revealed ? pair.d : undefined;
   return (
-    <View style={{ flex: 1, width, gap: space.s3 }}>
+    <View style={{ flex: 1, width, gap: space.s3, minHeight: 260 }}>
       {level === 5 ? <PlacaCidades from={from} to={to} /> : (
         <View style={{ gap: space.s1 }}>
           <Texto variant="rotulo" muted>Distância por estrada</Texto>

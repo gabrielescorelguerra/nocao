@@ -2,7 +2,7 @@ import { useMemo, useRef, type ComponentRef } from 'react';
 import { PanResponder, View, type AccessibilityActionEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
-import { border, font, size, space, useTheme } from '@/theme';
+import { border, font, svgFont, space, useTheme } from '@/theme';
 import { GradeTecnica } from '@/components/GradeTecnica';
 import { formatNumber } from '@/units/format';
 import { fromFraction, toFraction, type Scale } from './scale';
@@ -69,7 +69,7 @@ export function Regua({ width, scale, ticks, value = null, real, onChange }: {
         {ticks.map((v) => (
           <G key={v}>
             <Line x1={x(v)} y1={AXIS} x2={x(v)} y2={AXIS - 12} stroke={t.ink} strokeWidth={border.ink} />
-            <SvgText x={x(v)} y={78} fontSize={size.s12} fontFamily={font.mono} fill={t.inkMuted} textAnchor="middle">{formatNumber(v, 0)}</SvgText>
+            <SvgText x={x(v)} y={78} fontSize={svgFont} fontFamily={font.mono} fill={t.inkMuted} textAnchor="middle">{formatNumber(v, 0)}</SvgText>
           </G>
         ))}
         {value != null ? <Rect x={x(value) - 7} y={14} width={14} height={30} fill={t.paperRaised} stroke={t.ink} strokeWidth={border.ink} /> : null}

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { screenMargin, space, ThemeProvider, touch, useTheme, useWindowWidth } from '@/theme';
+import { screenMargin, space, ThemeProvider, touch, useTheme, useColumnWidth } from '@/theme';
 import { AnswerPanel } from '@/components/AnswerPanel';
 import { FeedbackPanel } from '@/components/FeedbackPanel';
 import { Ficha } from '@/components/Ficha';
+import { Coluna } from '@/components/Coluna';
 import { Resultado } from '@/components/Resultado';
 import { Fechar } from '@/pictograms';
 import { answer, next, startSession, type RoundBase, type Session } from '@/engine/session';
@@ -25,7 +26,7 @@ const reduce = (s: Session<RoundBase>, a: Action) => (a.type === 'answer' ? answ
 function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number; onAgain: () => void }) {
   const t = useTheme();
   const reduced = useReducedMotion();
-  const width = useWindowWidth() - 2 * screenMargin;
+  const width = useColumnWidth() - 2 * screenMargin;
   const progress = useGameProgress(game.id);
   const levelDef = game.levels[level - 1];
   const [unlockedBefore] = useState(progress.unlocked); // nível mais alto liberado antes desta sessão
@@ -64,12 +65,12 @@ function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number;
     const nextLevel = result.progression.kind === 'unlocked' ? result.progression.nextLevel : undefined;
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: t.paper }}>
-        <Resultado result={result} unit={game.unit} placa={game.alternativaPlaca} nextLevel={nextLevel}
+        <Coluna><Resultado result={result} unit={game.unit} placa={game.alternativaPlaca} nextLevel={nextLevel}
           insight={game.biasInsight?.(state.rounds, state.answers)}
           worst={result.worst.map((w) => ({ label: game.roundLabel(byId.get(w.roundId)!), guess: w.guess, real: w.real, signedRel: w.signedRel }))}
           onNextLevel={() => router.replace({ pathname: '/jogo/[id]/sessao', params: { id: game.id, level: String(nextLevel) } })}
           onAgain={onAgain}
-          onExit={() => router.replace({ pathname: '/jogo/[id]', params: { id: game.id } })} />
+          onExit={() => router.replace({ pathname: '/jogo/[id]', params: { id: game.id } })} /></Coluna>
       </SafeAreaView>
     );
   }
@@ -78,11 +79,13 @@ function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number;
     <SafeAreaView style={{ flex: 1, backgroundColor: t.paper }}>
       {revealed ? <Pressable accessibilityLabel="Avançar" onPress={() => (step < 4 ? skip() : dispatch({ type: 'next' }))}
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' }} /> : null}
-      <View style={{ flex: 1, paddingHorizontal: screenMargin, paddingTop: space.s3, paddingBottom: space.s4, gap: space.s4 }} pointerEvents="box-none">
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <Coluna>
+      {/* Rola só quando a fonte do sistema está muito grande; no tamanho normal o conteúdo cabe e o palco ocupa o resto. */}
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: screenMargin, paddingTop: space.s3, paddingBottom: space.s4, gap: space.s4 }} keyboardShouldPersistTaps="handled">
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.s2 }}>
           <Ficha id={game.id} nome={game.nome} nivel={level} niveis={game.levels.length} rodada={Math.min(state.index + 1, state.rounds.length)} rodadas={state.rounds.length} />
           <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => router.back()}
-            style={{ width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: touch.min, height: touch.min, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
             <Fechar size={24} color={t.ink} />
           </Pressable>
         </View>
@@ -94,7 +97,8 @@ function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number;
           <AnswerPanel key={round.id} spec={levelDef.answer} unit={game.unit} choices={(round as { choices?: number[] }).choices}
             placa={game.alternativaPlaca} width={width} onAnswer={(guess) => dispatch({ type: 'answer', guess })} />
         )}
-      </View>
+      </ScrollView>
+      </Coluna>
     </SafeAreaView>
   );
 }

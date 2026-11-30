@@ -13,13 +13,13 @@ export function Ficha({ id, nome, nivel, niveis, rodada, rodadas }: {
   const Icon = pictograms[id];
   const mono = { fontFamily: font.mono, fontSize: size.s14, color: t.ink, fontVariant: ['tabular-nums'] as const };
   return (
-    <View style={{ flexDirection: 'row', alignSelf: 'flex-start', borderWidth: border.ink, borderColor: t.ink, borderRadius: radius.sm }}>
+    <View style={{ flexDirection: 'row', alignSelf: 'flex-start', flexShrink: 1, borderWidth: border.ink, borderColor: t.ink, borderRadius: radius.sm }}>
       <View style={{ backgroundColor: t.accent, padding: space.s3, justifyContent: 'center' }}>
         <Icon size={24} color={t.onAccent} />
       </View>
-      <View style={{ paddingHorizontal: space.s3, paddingVertical: space.s2, backgroundColor: t.paperRaised, justifyContent: 'center' }}>
+      <View style={{ flexShrink: 1, paddingHorizontal: space.s3, paddingVertical: space.s2, backgroundColor: t.paperRaised, justifyContent: 'center' }}>
         <Texto variant="destaque">{nome}</Texto>
-        <View style={{ flexDirection: 'row', gap: space.s4 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.s4 }}>
           <Text style={mono}>{`N${nivel} / ${niveis}`}</Text>
           <Text style={mono}>{`${pad(rodada)} / ${pad(rodadas)}`}</Text>
         </View>

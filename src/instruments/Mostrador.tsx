@@ -1,5 +1,5 @@
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
-import { border, font, size, useTheme } from '@/theme';
+import { border, font, svgFont, useTheme } from '@/theme';
 import { formatNumber } from '@/units/format';
 import { toFraction, type Scale } from './scale';
 
@@ -21,7 +21,7 @@ export function Mostrador({ diameter, scale, ticks, value }: { diameter: number;
         return (
           <G key={v}>
             <Line x1={o.x} y1={o.y} x2={i.x} y2={i.y} stroke={t.ink} strokeWidth={border.ink} />
-            <SvgText x={l.x} y={l.y + 4} fontSize={size.s12} fontFamily={font.mono} fill={t.inkMuted} textAnchor="middle">{formatNumber(v, 0)}</SvgText>
+            <SvgText x={l.x} y={l.y + 4} fontSize={svgFont} fontFamily={font.mono} fill={t.inkMuted} textAnchor="middle">{formatNumber(v, 0)}</SvgText>
           </G>
         );
       })}

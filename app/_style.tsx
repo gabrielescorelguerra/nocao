@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { accents, base, border, screenMargin, space, ThemeProvider, useTheme, type AccentId } from '@/theme';
+import { accents, base, border, screenMargin, space, ThemeProvider, useColumnWidth, useTheme, type AccentId } from '@/theme';
 import { Texto } from '@/components/Texto';
 import { Quantidade } from '@/components/Quantidade';
 import { Botao } from '@/components/Botao';
@@ -35,7 +35,7 @@ function Secao({ n, titulo, children }: { n: string; titulo: string; children: R
 }
 
 function Tile() {
-  const { width: W } = useWindowDimensions();
+  const W = useColumnWidth();
   const w = W - 2 * screenMargin;
   const [acc, setAcc] = useState<AccentId>('distancias');
   const [esc, setEsc] = useState<'light' | 'dark'>('light');

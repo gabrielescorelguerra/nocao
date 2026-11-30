@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { G, Circle, Line, Path, Text as SvgText } from 'react-native-svg';
-import { border, font, size, useTheme } from '@/theme';
+import { border, font, svgFont, useTheme } from '@/theme';
 import { formatQuantity } from '@/units/format';
 import { states, viewBox, label, type City } from './data';
 import { KM_PER_UNIT, pathLength } from './geo';
@@ -46,7 +46,7 @@ export function MapaBrasil({ width, height, from, to, route, scaleBarKm, animate
         <Circle cx={c.x} cy={c.y} r={u(4)} fill={t.ink} stroke={t.paper} strokeWidth={u(1)} />
         {/* Halo de papel atrás do texto: o SVG do RN não tem paint-order. */}
         {[true, false].map((halo) => (
-          <SvgText key={String(halo)} x={x} y={c.y + y} fontSize={u(size.s12)} fontFamily={font.sans}
+          <SvgText key={String(halo)} x={x} y={c.y + y} fontSize={u(svgFont)} fontFamily={font.sans}
             fill={halo ? t.paper : t.ink} stroke={halo ? t.paper : undefined} strokeWidth={halo ? u(3) : undefined} strokeLinejoin="round" textAnchor={side}>
             {label(c).toUpperCase()}
           </SvgText>
@@ -73,7 +73,7 @@ export function MapaBrasil({ width, height, from, to, route, scaleBarKm, animate
             <Line x1={40} y1={VH - 60} x2={40 + barLen} y2={VH - 60} stroke={t.ink} strokeWidth={u(border.ink)} />
             <Line x1={40} y1={VH - 60 - u(6)} x2={40} y2={VH - 60 + u(6)} stroke={t.ink} strokeWidth={u(border.ink)} />
             <Line x1={40 + barLen} y1={VH - 60 - u(6)} x2={40 + barLen} y2={VH - 60 + u(6)} stroke={t.ink} strokeWidth={u(border.ink)} />
-            <SvgText x={40} y={VH - 60 - u(10)} fontSize={u(size.s12)} fontFamily={font.mono} fill={t.inkMuted}>{formatQuantity(scaleBarKm, 'km', 0)}</SvgText>
+            <SvgText x={40} y={VH - 60 - u(10)} fontSize={u(svgFont)} fontFamily={font.mono} fill={t.inkMuted}>{formatQuantity(scaleBarKm, 'km', 0)}</SvgText>
           </G>
         ) : null}
       </Svg>

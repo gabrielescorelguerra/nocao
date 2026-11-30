@@ -48,3 +48,7 @@ npm run data:routes    # pairs.json: ~600 pares com rota por estrada (OSRM)
 - Rotas: por padrão o servidor demo `router.project-osrm.org`, com no máximo 1 requisição por segundo e só no build. Respostas ficam em `scripts/.cache/` (ignorado no git), então o script é retomável. Para um OSRM local (Docker + extrato do Brasil da Geofabrik): `OSRM_URL=http://localhost:5000 npm run data:routes`.
 - Atrás de proxy (CI, containers) o `fetch` do Node só o respeita com `NODE_USE_ENV_PROXY=1`; o script `data:routes` já define isso.
 - O sorteio é determinístico (semente fixa), então a mesma entrada gera o mesmo `pairs.json`.
+
+## Ícone
+
+Os ícones (`assets/icon.png`, `android-icon-*.png`, `splash-icon.png`, `favicon.png`) saem de `scripts/build-icons.ts` com as cores do tema: `npm run icons`. Desenho: placa de indicação verde com seta e régua com marcador `mark`, sobre papel com grade técnica. A splash usa a cor `paper` nos dois temas.
