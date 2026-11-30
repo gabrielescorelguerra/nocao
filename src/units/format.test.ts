@@ -1,4 +1,4 @@
-import { formatNumber, formatPercent, formatQuantity, THIN_SPACE } from './format';
+import { formatDuration, formatNumber, formatPercent, formatQuantity, formatUnit, THIN_SPACE, UNIT_DECIMALS, type Unit } from './format';
 
 test('separador brasileiro', () => {
   expect(formatNumber(1284)).toBe('1.284');
@@ -21,3 +21,17 @@ test('quantidade com espaço fino', () => {
   expect(formatQuantity(2.5, 'L')).toBe(`2,5${THIN_SPACE}L`);
 });
 test('percentual', () => expect(formatPercent(0.17)).toBe('17%'));
+
+test('todas as unidades formatam com as casas padrão', () => {
+  const cases: [number, Unit, string][] = [
+    [1284, 'km', '1.284'], [350, 'm', '350'], [2500, 'm²', '2.500'], [2.5, 'L', '2,5'], [200, 'ml', '200'],
+    [72.4, 'kg', '72,4'], [500, 'g', '500'], [45, 'min', '45'], [3.5, 'h', '3,5'], [12.5, 'km/l', '12,5'], [110, 'km/h', '110'],
+  ];
+  for (const [v, u, n] of cases) expect(formatUnit(v, u)).toBe(`${n}${THIN_SPACE}${u}`);
+  expect(Object.keys(UNIT_DECIMALS)).toHaveLength(12);
+});
+test('duração em h e min', () => {
+  expect(formatDuration(860)).toBe(`14${THIN_SPACE}h 20${THIN_SPACE}min`);
+  expect(formatDuration(120)).toBe(`2${THIN_SPACE}h`);
+  expect(formatDuration(45)).toBe(`45${THIN_SPACE}min`);
+});

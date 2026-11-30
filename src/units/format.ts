@@ -23,3 +23,19 @@ export function formatQuantity(value: number, unit: Unit, maxDecimals = 1): stri
 export function formatPercent(fraction: number): string {
   return `${formatNumber(fraction * 100, 0)}%`;
 }
+
+/** Casas decimais padrão por unidade (o que é razoável mostrar). */
+export const UNIT_DECIMALS: Record<Unit, number> = {
+  km: 0, m: 0, 'm²': 0, L: 1, ml: 0, kg: 1, g: 0, min: 0, h: 1, 'km/l': 1, 'km/h': 0, pts: 0,
+};
+
+/** Formata com as casas padrão da unidade. */
+export const formatUnit = (value: number, unit: Unit) => formatQuantity(value, unit, UNIT_DECIMALS[unit]);
+
+/** 860 min -> "14 h 20 min"; abaixo de 1 h só minutos. */
+export function formatDuration(totalMin: number): string {
+  const m = Math.round(totalMin);
+  if (m < 60) return `${m}${THIN_SPACE}min`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${formatNumber(h, 0)}${THIN_SPACE}h ${r}${THIN_SPACE}min` : `${formatNumber(h, 0)}${THIN_SPACE}h`;
+}

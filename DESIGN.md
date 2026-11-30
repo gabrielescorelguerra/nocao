@@ -78,7 +78,7 @@ Tela `/_style` (`app/_style.tsx`) com alternância de tema e de ficha. Capturas 
 | 8 | Só Overpass, Overpass Mono, Source Serif 4 | ok, imposto por lint |
 | 9 | Número com unidade em Mono tabular, formato BR | ok. Corrigido bug em que `formatNumber` removia zeros de inteiros (10 virava "1"); coberto por teste |
 | 10 | Máx. 2 pesos por tela | ok (600 e 800) |
-| 11 | Índice de caderno na tela inicial | pendente (passo 5) |
+| 11 | Índice de caderno na tela inicial | ok: linhas com pictograma, nome, nível e melhor resultado, separadas por filetes; sem acento (o acento só aparece dentro da ficha) |
 | 12 | Sem skeleton/shimmer | ok |
 | 13 | Dados reais | ok (Chapecó SC, 1.284 km, 50 L / 200 ml) |
 | 14 | Alvos ≥ 48dp e AA nos dois temas | AA ok por teste automatizado. Alvos: botões 56dp, teclas 56dp. Os botões da amostra de fichas ficaram com ≥ 56dp |
