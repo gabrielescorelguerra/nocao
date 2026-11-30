@@ -39,3 +39,14 @@ test('valores plausíveis', () => {
   expect(plausible(612)).toBe(610);
   expect(plausible(1284 * 1.7)).toBe(2200);
 });
+
+test('com teto: nenhuma alternativa passa do máximo plausível', () => {
+  for (const mode of ['wide', 'close'] as const) for (const real of [1500, 2800, 4343, 5421]) for (let s = 0; s < 30; s++) {
+    const { choices, correctIndex } = makeChoices(real, mode, seeded(s), { cap: 6000 });
+    expect(new Set(choices).size).toBe(4);
+    choices.forEach((c, i) => {
+      expect(c).toBeLessThanOrEqual(6000);
+      if (i !== correctIndex) expect(Math.abs(c - real) / real).toBeGreaterThanOrEqual(MIN_GAP);
+    });
+  }
+});

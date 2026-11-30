@@ -85,3 +85,13 @@ Tela `/_style` (`app/_style.tsx`) com alternância de tema e de ficha. Capturas 
 | 15 | Um foco por tela | ok (style tile é catálogo, sem foco único por natureza) |
 
 Limitações desta etapa: as capturas vêm de um build web (Chromium) porque não há emulador Android neste ambiente. Os instrumentos do tile são estáticos; o arrasto entra com o jogo. O comportamento nativo (haptics, springs) ainda não foi visto num aparelho.
+
+## Jogo Distâncias: decisões de tela (passo 6)
+
+- Fluxo fixo depois de responder, uma coisa por vez, ≤ 1,8 s: (1) mapa ou instrumento mostra o real, (2) contador rola (spring amortecido, ~700 ms), (3) régua de erro com a frase do erro, (4) nota de contexto e "Próxima". Toque na metade inferior pula; um segundo toque avança. Com "reduzir movimento": tudo junto, fade de 150 ms, contador sem rolagem. O espaço de cada etapa fica reservado desde o início (nada pula de lugar).
+- A cota da régua de erro é a própria frase de feedback ("Errou por 212 km (17%)." / "Na mosca: 4% de diferença.").
+- No nível 3 a `Regua` já mostra os dois marcadores (palpite vazado, real cheio `mark`), então no lugar da régua de erro fica só a frase.
+- Teclado: a unidade fica numa tecla fixa visível (não responde ao toque) e "Responder" ocupa o resto da coluna da direita.
+- Rótulos de cidade no mapa: 12 sp fixos; a posição (esquerda/direita, acima/abaixo) é escolhida testando combinações sem sobreposição nem corte. O SVG usa toda a largura do palco para dar folga lateral aos rótulos.
+- Alternativas de distância nunca passam de 6.000 km (acima do maior trecho possível, entregariam a resposta).
+- Tema escuro: o contorno dos estados (`rule`) fica discreto sobre `paperRaised`; segue a especificação de tokens.

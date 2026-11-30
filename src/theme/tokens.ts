@@ -19,6 +19,8 @@ export const font = {
 export const motion = {
   interaction: { damping: 18, stiffness: 220 },
   reveal: { damping: 14, stiffness: 120 },
+  /** Contador de revelação: sem sobra (overshoot) e assenta em ~700 ms. */
+  counter: { damping: 20, stiffness: 180, overshootClamping: true },
   reducedFadeMs: 150,
   counterMs: 700,
   totalRevealMs: 1800,

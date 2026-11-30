@@ -6,13 +6,15 @@ import { formatNumber, THIN_SPACE, type Unit } from '@/units/format';
 
 const LINE = size.s40 * 1.25;
 
-function Digito({ d, delay }: { d: number; delay: number }) {
+function Digito({ d, delay, play, instant }: { d: number; delay: number; play: boolean; instant: boolean }) {
   const t = useTheme();
   const y = useSharedValue(0);
   useEffect(() => {
-    const id = setTimeout(() => { y.value = withSpring(-d * LINE, motion.reveal); }, delay);
+    if (!play) return;
+    if (instant) { y.set(-d * LINE); return; }
+    const id = setTimeout(() => y.set(withSpring(-d * LINE, motion.counter)), delay);
     return () => clearTimeout(id);
-  }, [d, delay, y]);
+  }, [d, delay, y, play, instant]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   return (
     <View style={{ height: LINE, overflow: 'hidden' }}>
@@ -26,13 +28,13 @@ function Digito({ d, delay }: { d: number; delay: number }) {
 }
 
 /** Odômetro: cada dígito rola de forma independente. Separadores de milhar/decimal são fixos. */
-export function Contador({ value, unit, decimals = 0 }: { value: number; unit: Unit; decimals?: number }) {
+export function Contador({ value, unit, decimals = 0, play = true, instant = false }: { value: number; unit: Unit; decimals?: number; play?: boolean; instant?: boolean }) {
   const t = useTheme();
   const chars = formatNumber(value, decimals).split('');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end' }} accessible accessibilityLabel={`${formatNumber(value, decimals)} ${unit}`}>
       {chars.map((c, i) => /\d/.test(c)
-        ? <Digito key={i} d={Number(c)} delay={i * 60} />
+        ? <Digito key={i} d={Number(c)} delay={i * 40} play={play} instant={instant} />
         : <Text key={i} style={{ fontFamily: font.mono, fontSize: size.s40, lineHeight: LINE, color: t.ink }}>{c}</Text>)}
       <Text style={{ fontFamily: font.mono, fontSize: size.s20, lineHeight: LINE, color: t.inkMuted }}>{THIN_SPACE + unit}</Text>
     </View>

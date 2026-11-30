@@ -21,13 +21,15 @@ export function plausible(v: number): number {
  * - close: ±20–35% do real, em lados misturados.
  * Valores arredondados; nenhuma errada a menos de 15% da correta; todas distintas.
  */
-export function makeChoices(real: number, mode: ChoiceMode, rand: Rand): { choices: number[]; correctIndex: number } {
+export function makeChoices(real: number, mode: ChoiceMode, rand: Rand, opts: { cap?: number } = {}): { choices: number[]; correctIndex: number } {
+  const cap = opts.cap ?? Infinity;
   const tooClose = (v: number, taken: number[]) => Math.abs(v - real) / real < MIN_GAP || taken.includes(v);
   const wrong: number[] = [];
 
   if (mode === 'wide') {
     for (const m of WIDE.filter((m) => m !== 1)) {
-      const v = plausible(real * m);
+      // Acima do máximo plausível a alternativa seria óbvia: espelha para baixo (1,7× vira 0,7×; 2,8× vira 0,3×).
+      const v = plausible(real * m > cap ? real * (m === 1.7 ? 0.7 : 0.3) : real * m);
       if (!tooClose(v, wrong)) wrong.push(v);
     }
   } else {
@@ -36,13 +38,13 @@ export function makeChoices(real: number, mode: ChoiceMode, rand: Rand): { choic
     const order = [lo[0], hi[0], ...shuffle([...lo.slice(1), ...hi.slice(1)], rand)];
     for (const f of order) {
       const v = plausible(real * f);
-      if (wrong.length < 3 && !tooClose(v, wrong)) wrong.push(v);
+      if (wrong.length < 3 && v <= cap && !tooClose(v, wrong)) wrong.push(v);
     }
   }
   // Fallback: se o arredondamento colapsou algum valor, completa com múltiplos de 1,8×.
   for (let k = 1; wrong.length < 3; k++) {
     const v = plausible(real * (k % 2 ? 1.8 ** k : 1 / 1.8 ** k));
-    if (!tooClose(v, wrong)) wrong.push(v);
+    if (v <= cap && !tooClose(v, wrong)) wrong.push(v);
   }
   const all = shuffle([real, ...wrong.slice(0, 3)], rand);
   return { choices: all, correctIndex: all.indexOf(real) };

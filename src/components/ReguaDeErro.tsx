@@ -1,17 +1,14 @@
 import { Text, View } from 'react-native';
 import Svg, { Defs, G, Line, Pattern, Rect } from 'react-native-svg';
 import { border, font, size, space, useTheme } from '@/theme';
-import { formatNumber, formatPercent, THIN_SPACE, type Unit } from '@/units/format';
 
 /** Barra horizontal: palpite (vazado, ink) × real (cheio, mark), trecho entre eles hachurado a 45°. */
-export function ReguaDeErro({ palpite, real, unit, width }: { palpite: number; real: number; unit: Unit; width: number }) {
+export function ReguaDeErro({ palpite, real, cota, width }: { palpite: number; real: number; cota: string; width: number }) {
   const t = useTheme();
   const max = Math.max(palpite, real) * 1.15;
   const x = (v: number) => (v / max) * (width - 2 * space.s3) + space.s3;
   const [a, b] = [x(palpite), x(real)].sort((p, q) => p - q);
-  const diff = palpite - real;
   const h = 48;
-  const cota = `${diff < 0 ? '−' : '+'}${formatNumber(Math.abs(diff), 0)}${THIN_SPACE}${unit} (${formatPercent(Math.abs(diff) / real)})`;
   return (
     <View style={{ width }}>
       <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.inkMuted, marginBottom: space.s2 }}>{cota}</Text>

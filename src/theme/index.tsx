@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, useWindowDimensions } from 'react-native';
 import { accents, base, type AccentId, type BaseColors } from './colors';
 
 export * from './tokens';
@@ -31,3 +31,6 @@ export function ThemeProvider({ accent, scheme, children }: { accent: AccentId; 
 }
 
 export const useTheme = () => useContext(Ctx);
+
+/** Largura da janela em dp (o jogo desenha instrumentos e mapa nessa largura menos as margens). */
+export const useWindowWidth = () => useWindowDimensions().width;

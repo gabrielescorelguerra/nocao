@@ -10,6 +10,7 @@ import { Teclado } from '@/components/Teclado';
 import { Contador } from '@/components/Contador';
 import { ReguaDeErro } from '@/components/ReguaDeErro';
 import { Nota } from '@/components/Nota';
+import { errorCota } from '@/engine/feedback';
 import { Marco } from '@/components/Marco';
 import { Regua } from '@/instruments/Regua';
 import { Mostrador } from '@/instruments/Mostrador';
@@ -101,7 +102,7 @@ function Inner({ acc, setAcc, esc, setEsc, w }: { acc: AccentId; setAcc: (a: Acc
         </Secao>
 
         <Secao n="06" titulo="Instrumentos">
-          <Regua width={w} scale={{ min: 10, max: 5000, kind: 'log' }} ticks={[10, 100, 1000, 5000]} value={1284} />
+          <Regua width={w} scale={{ min: 10, max: 5000, kind: 'log' }} ticks={[10, 100, 1000, 5000]} value={1072} real={1284} />
           <View style={{ alignItems: 'center' }}>
             <Mostrador diameter={Math.min(w, 260)} scale={{ min: 0, max: 200, kind: 'linear' }} ticks={[0, 40, 80, 120, 160, 200]} value={110} />
           </View>
@@ -121,7 +122,7 @@ function Inner({ acc, setAcc, esc, setEsc, w }: { acc: AccentId; setAcc: (a: Acc
         </Secao>
 
         <Secao n="09" titulo="Régua de erro">
-          <ReguaDeErro palpite={1072} real={1284} unit="km" width={w} />
+          <ReguaDeErro palpite={1072} real={1284} cota={errorCota(1072, 1284, 'km')} width={w} />
         </Secao>
 
         <Secao n="10" titulo="Marco">

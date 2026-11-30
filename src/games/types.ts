@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import type { AccentId } from '@/theme';
 import type { Rand } from '@/engine/rng';
 import type { RoundBase } from '@/engine/session';
@@ -20,6 +21,8 @@ export type GameMeta = {
   nome: string;
   descricao: string;
   unit: Unit;
+  /** Alternativas com filete branco interno (placa de indicação). */
+  alternativaPlaca?: boolean;
   levels: readonly LevelDef[];
 };
 
@@ -29,5 +32,7 @@ export type GameDefinition<R extends RoundBase = RoundBase> = GameMeta & {
   /** Sorteia as rodadas de uma sessão. `due` = ids a repetir antes (repetição espaçada). */
   generateRounds(level: number, count: number, ctx: { rand: Rand; due: readonly string[] }): R[];
   /** Nota de rodapé depois da resposta, gerada dos dados. */
-  contextNote(round: R, guess: number): string;
+  contextNote(round: R): string;
+  /** O que se vê acima da área de resposta (mapa, placa...). Ocupa o espaço restante (flex: 1). */
+  Stage: ComponentType<{ round: R; level: number; revealed: boolean; width: number }>;
 };
