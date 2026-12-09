@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { border, font, radius, size, space, touch, useTheme } from '@/theme';
+import { border, font, radius, size, space, touch, useCompact, useTheme } from '@/theme';
 import { Fechar } from '@/pictograms';
 
 const rows = [['7', '8', '9'], ['4', '5', '6'], ['1', '2', '3'], [',', '0', '<']];
@@ -13,7 +13,8 @@ export function Teclado({ unidade, onKey, onSubmit, submitLabel = 'Responder', c
   unidade: string; onKey?: (k: string) => void; onSubmit?: () => void; submitLabel?: string; canSubmit?: boolean;
 }) {
   const t = useTheme();
-  const base = { height: touch.key, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: border.ink } as const;
+  const compact = useCompact();
+  const base = { height: compact ? touch.min : touch.key, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: border.ink } as const;
   const key = (k: string) => (
     <Pressable key={k} accessibilityRole="button" accessibilityLabel={k === '<' ? 'Apagar' : k === ',' ? 'Vírgula' : k}
       onPress={() => { Haptics.selectionAsync().catch(() => {}); onKey?.(k); }}

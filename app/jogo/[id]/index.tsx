@@ -21,7 +21,7 @@ function Niveis({ game }: { game: GameMeta }) {
             <Texto variant="corpo" muted>Caderno</Texto>
           </Pressable>
         </Link>
-        <Ficha id={game.id} nome={game.nome} nivel={p.unlocked} niveis={game.levels.length} rodada={0} rodadas={10} />
+        <Ficha id={game.id} nome={game.nome} nivel={p.unlocked} niveis={game.levels.length} />
         <View style={{ borderTopWidth: border.ink, borderColor: t.ink }}>
           {game.levels.map((l) => {
             const open = l.n <= p.unlocked;

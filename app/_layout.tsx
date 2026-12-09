@@ -3,9 +3,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { base } from '@/theme';
+import { base, useScheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -16,7 +15,7 @@ export default function RootLayout() {
     OverpassMono_600SemiBold: require('../assets/fonts/OverpassMono_600SemiBold.ttf'),
     SourceSerif4_600SemiBold_Italic: require('../assets/fonts/SourceSerif4_600SemiBold_Italic.ttf'),
   });
-  const dark = useColorScheme() === 'dark';
+  const dark = useScheme() === 'dark';
   useEffect(() => { if (ok || err) SplashScreen.hideAsync().catch(() => {}); }, [ok, err]);
   if (!ok && !err) return null;
   return (

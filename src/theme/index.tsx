@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useColorScheme, useWindowDimensions } from 'react-native';
 import { accents, base, type AccentId, type BaseColors } from './colors';
+import { useProfile } from '@/engine/store';
 import { maxColumn } from './tokens';
 
 export * from './tokens';
@@ -27,9 +28,20 @@ export function makeTheme(scheme: 'light' | 'dark', accent: AccentId): Theme {
 const Ctx = createContext<Theme>(makeTheme('light', 'distancias'));
 
 export function ThemeProvider({ accent, scheme, children }: { accent: AccentId; scheme?: 'light' | 'dark'; children: ReactNode }) {
-  const system = useColorScheme() === 'dark' ? 'dark' : 'light';
-  return <Ctx.Provider value={makeTheme(scheme ?? system, accent)}>{children}</Ctx.Provider>;
+  const resolved = useScheme();
+  return <Ctx.Provider value={makeTheme(scheme ?? resolved, accent)}>{children}</Ctx.Provider>;
 }
+
+/** Esquema efetivo: a escolha do perfil (claro/escuro) ou, em "sistema", o do aparelho. */
+export function useScheme(): 'light' | 'dark' {
+  const mode = useProfile().themeMode;
+  const system = useColorScheme() === 'dark' ? 'dark' : 'light';
+  return mode === 'claro' ? 'light' : mode === 'escuro' ? 'dark' : system;
+}
+
+/** Altura baixa (telas de ~640dp ou janela dividida): componentes trocam por versões mais compactas. */
+export const COMPACT_HEIGHT = 700;
+export const useCompact = () => useWindowDimensions().height < COMPACT_HEIGHT;
 
 export const useTheme = () => useContext(Ctx);
 

@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { screenMargin, space, ThemeProvider, touch, useTheme, useColumnWidth } from '@/theme';
+import { screenMargin, space, ThemeProvider, touch, useCompact, useTheme, useColumnWidth } from '@/theme';
 import { AnswerPanel } from '@/components/AnswerPanel';
 import { FeedbackPanel } from '@/components/FeedbackPanel';
 import { Ficha } from '@/components/Ficha';
@@ -26,6 +26,7 @@ const reduce = (s: Session<RoundBase>, a: Action) => (a.type === 'answer' ? answ
 function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number; onAgain: () => void }) {
   const t = useTheme();
   const reduced = useReducedMotion();
+  const compact = useCompact();
   const width = useColumnWidth() - 2 * screenMargin;
   const progress = useGameProgress(game.id);
   const levelDef = game.levels[level - 1];
@@ -81,7 +82,7 @@ function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number;
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' }} /> : null}
       <Coluna>
       {/* Rola só quando a fonte do sistema está muito grande; no tamanho normal o conteúdo cabe e o palco ocupa o resto. */}
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: screenMargin, paddingTop: space.s3, paddingBottom: space.s4, gap: space.s4 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: screenMargin, paddingTop: compact ? space.s1 : space.s3, paddingBottom: space.s4, gap: compact ? space.s3 : space.s4 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.s2 }}>
           <Ficha id={game.id} nome={game.nome} nivel={level} niveis={game.levels.length} rodada={Math.min(state.index + 1, state.rounds.length)} rodadas={state.rounds.length} />
           <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => router.back()}
