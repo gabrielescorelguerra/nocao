@@ -1,0 +1,97 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # para criar a Release com o APK anexado
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NOCAO_VERSION_CODE: ${{ github.run_number }}
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # A loja de apps compara a tag da Release com o versionName para oferecer "Atualizar":
+      # os dois são build-<run_number>. Tag v* manual usa o nome da tag (sem o "v").
+      - name: versionName
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "NOCAO_VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "NOCAO_VERSION_NAME=build-${{ github.run_number }}" >> "$GITHUB_ENV"
+          fi
+
+      - run: npm ci
+      - run: npm run lint && npm test
+
+      # Fork/PR sem secrets: o plugin cai na chave de debug em vez de falhar.
+      - name: Keystore de release
+        if: env.HAS_KEYSTORE == 'true' && github.event_name != 'pull_request'
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          {
+            echo "NOCAO_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore"
+            echo "NOCAO_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+            echo "NOCAO_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}"
+            echo "NOCAO_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
+          } >> "$GITHUB_ENV"
+
+      - run: npx expo prebuild --platform android --no-install
+
+      - name: assembleRelease
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Renomear APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/nocao-${NOCAO_VERSION_NAME}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nocao-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+      # Release com o APK em Assets (é o que a loja lê; Artifacts não contam).
+      # Push na main: tag build-<run>, igual ao versionName. PR nunca publica.
+      - name: Release na main (build-<run>)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$NOCAO_VERSION_NAME" out/*.apk \
+            --target "$GITHUB_SHA" --title "$NOCAO_VERSION_NAME" --notes "Build automático de ${GITHUB_SHA::7}." --latest
+
+      - name: Release de tag v*
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/*.apk --title "$GITHUB_REF_NAME" --generate-notes --latest
