@@ -14,9 +14,11 @@ npx expo prebuild --platform android   # gera android/ (ignorado no git)
 
 ## APK (GitHub Actions, sem EAS)
 
-- Push na `main` e PRs: APK de teste. Baixe em **Actions → execução → Artifacts → nocao-apk**.
-- Tag `v*` (ex.: `v0.1.0`): APK de release anexado em **Releases**.
-- `versionCode` = `github.run_number`; `versionName` = tag sem o `v`.
+- **Push na `main`**: cria a Release `build-<run>` com `nocao-build-<run>.apk` em **Assets**. É isso que a loja de apps lê (ela pega a release mais recente com `.apk` e ignora rascunhos).
+- **PRs**: só o APK de teste em **Actions → execução → Artifacts → nocao-apk** (não publica Release).
+- **Tag `v*`** (opcional, ex.: `v0.1.0`): Release com esse nome.
+- `versionCode` = `github.run_number` (sempre cresce). `versionName` = nome da tag da Release (`build-<run>`, ou a tag `v*` sem o `v`): a loja compara os dois para oferecer "Atualizar".
+- Repositório privado: a loja precisa de um token do GitHub (menu ⋮ da loja).
 
 ### Assinatura
 
@@ -31,6 +33,8 @@ base64 -w0 nocao-release.keystore   # macOS: base64 -i nocao-release.keystore
 Cadastre em **Settings → Secrets and variables → Actions**: `ANDROID_KEYSTORE_BASE64`
 (saída do base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 Sem os secrets (forks, PRs), o APK sai assinado com a chave de debug. Veja `plugins/with-release-signing.js`.
+
+**Atualização por cima exige sempre a mesma chave.** Cadastre os secrets antes de instalar pela loja: se você instalar um APK assinado com a chave de debug e depois passar à chave de release, o Android recusa a atualização e é preciso desinstalar uma vez.
 
 ## Dados do jogo Distâncias
 
