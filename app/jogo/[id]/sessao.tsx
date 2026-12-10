@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { screenMargin, space, ThemeProvider, touch, useCompact, useTheme, useColumnWidth } from '@/theme';
+import { screenMargin, space, ThemeProvider, useCompact, useTheme, useColumnWidth } from '@/theme';
 import { AnswerPanel } from '@/components/AnswerPanel';
 import { FeedbackPanel } from '@/components/FeedbackPanel';
-import { Ficha } from '@/components/Ficha';
+import { Cabecalho } from '@/components/Cabecalho';
 import { Coluna } from '@/components/Coluna';
 import { Resultado } from '@/components/Resultado';
-import { Fechar } from '@/pictograms';
 import { answer, next, startSession, type RoundBase, type Session } from '@/engine/session';
 import { buildResult } from '@/engine/result';
 import { revealPlan } from '@/engine/reveal';
@@ -66,7 +65,7 @@ function Sessao({ game, level, category, onAgain }: { game: GameDefinition; leve
     const nextLevel = result.progression.kind === 'unlocked' ? result.progression.nextLevel : undefined;
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: t.paper }}>
-        <Coluna><Resultado result={result} unit={game.unit} placa={game.alternativaPlaca} nextLevel={nextLevel}
+        <Coluna><Resultado result={result} scores={state.answers.map((a) => a.score)} unit={game.unit} placa={game.alternativaPlaca} nextLevel={nextLevel}
           insight={game.biasInsight?.(state.rounds, state.answers)}
           worst={result.worst.map((w) => ({ label: game.roundLabel(byId.get(w.roundId)!), guess: w.guess, real: w.real, signedRel: w.signedRel }))}
           onNextLevel={() => router.replace({ pathname: '/jogo/[id]/sessao', params: { id: game.id, level: String(nextLevel), ...(category ? { cat: category } : {}) } })}
@@ -83,16 +82,11 @@ function Sessao({ game, level, category, onAgain }: { game: GameDefinition; leve
       <Coluna>
       {/* Rola só quando a fonte do sistema está muito grande; no tamanho normal o conteúdo cabe e o palco ocupa o resto. */}
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: screenMargin, paddingTop: compact ? space.s1 : space.s3, paddingBottom: space.s4, gap: compact ? space.s3 : space.s4 }} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.s2 }}>
-          <Ficha id={game.id} nome={game.nome} nivel={level} niveis={game.levels.length} rodada={Math.min(state.index + 1, state.rounds.length)} rodadas={state.rounds.length} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => router.back()}
-            style={{ width: touch.min, height: touch.min, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <Fechar size={24} color={t.ink} />
-          </Pressable>
-        </View>
+        <Cabecalho jogo={game.nome} nivel={level} nomeNivel={levelDef.nome} rodada={Math.min(state.index + 1, state.rounds.length)} rodadas={state.rounds.length}
+          scores={state.answers.map((a) => a.score)} onClose={() => router.back()} />
         <Stage round={round} level={level} revealed={revealed} width={width} />
         {revealed && last ? (
-          <FeedbackPanel answer={last} spec={levelDef.answer} unit={game.unit} note={game.contextNote(round)} step={step} instant={reduced} width={width}
+          <FeedbackPanel answer={last} spec={levelDef.answer} unit={game.unit} placa={game.alternativaPlaca} note={game.contextNote(round)} step={step} instant={reduced} width={width}
             last={state.index === state.rounds.length - 1} onNext={() => dispatch({ type: 'next' })} />
         ) : (
           <AnswerPanel key={round.id} spec={levelDef.answer} unit={game.unit} choices={(round as { choices?: number[] }).choices}

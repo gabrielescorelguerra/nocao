@@ -9,6 +9,9 @@ export const MIN_GAP = 0.15;
 
 /** Arredonda para um valor plausível de ler: 2 algarismos significativos (ou 5 em 5 acima de 1.000). */
 export function plausible(v: number): number {
+  return plausibleDefault(v);
+}
+function plausibleDefault(v: number): number {
   if (v < 10) return Math.round(v * 2) / 2 || 0.5;
   const mag = 10 ** Math.floor(Math.log10(v));
   const step = v >= 1000 ? Math.max(mag / 20, 10) : mag / 10;
@@ -21,8 +24,9 @@ export function plausible(v: number): number {
  * - close: ±20–35% do real, em lados misturados.
  * Valores arredondados; nenhuma errada a menos de 15% da correta; todas distintas.
  */
-export function makeChoices(real: number, mode: ChoiceMode, rand: Rand, opts: { cap?: number } = {}): { choices: number[]; correctIndex: number } {
+export function makeChoices(real: number, mode: ChoiceMode, rand: Rand, opts: { cap?: number; round?: (v: number) => number } = {}): { choices: number[]; correctIndex: number } {
   const cap = opts.cap ?? Infinity;
+  const plausible = opts.round ?? plausibleDefault;
   const tooClose = (v: number, taken: number[]) => Math.abs(v - real) / real < MIN_GAP || taken.includes(v);
   const wrong: number[] = [];
 
@@ -48,4 +52,14 @@ export function makeChoices(real: number, mode: ChoiceMode, rand: Rand, opts: { 
   }
   const all = shuffle([real, ...wrong.slice(0, 3)], rand);
   return { choices: all, correctIndex: all.indexOf(real) };
+}
+
+/**
+ * Durações "redondas", como uma pessoa falaria: minutos de 5 em 5 até 2 h, meias horas até 1 dia,
+ * horas até 1 semana, dias depois disso. Abaixo de 1 h, o arredondamento padrão.
+ */
+export function plausibleMinutes(v: number): number {
+  if (v < 60) return plausibleDefault(v);
+  const step = v < 120 ? 5 : v < 1440 ? 30 : v < 10_080 ? 60 : 1440;
+  return Math.max(step, Math.round(v / step) * step);
 }

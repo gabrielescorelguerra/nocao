@@ -66,10 +66,10 @@ export function Regua({ width, scale, ticks, value = null, real, onChange, tickL
       <GradeTecnica width={width} height={H} />
       <Svg width={width} height={H} style={{ position: 'absolute' }} pointerEvents="none">
         <Line x1={pad} y1={AXIS} x2={width - pad} y2={AXIS} stroke={t.ink} strokeWidth={border.ink} />
-        {ticks.map((v) => (
+        {ticks.map((v, i) => (
           <G key={v}>
             <Line x1={x(v)} y1={AXIS} x2={x(v)} y2={AXIS - 12} stroke={t.ink} strokeWidth={border.ink} />
-            <SvgText x={x(v)} y={78} fontSize={svgFont} fontFamily={font.mono} fill={t.inkMuted} textAnchor="middle">{tickLabel(v)}</SvgText>
+            <SvgText x={x(v)} y={78} fontSize={svgFont} fontFamily={font.mono} fill={t.inkMuted} textAnchor={i === 0 && x(v) < 24 ? 'start' : i === ticks.length - 1 && x(v) > width - 24 ? 'end' : 'middle'}>{tickLabel(v)}</SvgText>
           </G>
         ))}
         {value != null ? <Rect x={x(value) - 7} y={14} width={14} height={30} fill={t.paperRaised} stroke={t.ink} strokeWidth={border.ink} /> : null}

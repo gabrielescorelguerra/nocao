@@ -8,3 +8,9 @@ test('cota com sinal', () => {
   expect(errorCota(1072, 1284, 'km')).toBe('−212 km (17%)');
   expect(errorCota(1500, 1284, 'km')).toBe('+216 km (17%)');
 });
+
+test('erros grandes em vezes, não em porcentagem', () => {
+  expect(feedbackLine(5000, 5, 'R$')).toContain('1.000× o real');
+  expect(feedbackLine(300, 1200, 'km')).toContain('4× abaixo do real');
+  expect(feedbackLine(1500, 1000, 'km')).toContain('(50%)');
+});

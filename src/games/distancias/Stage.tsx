@@ -20,8 +20,8 @@ export function Stage({ round, level, revealed, width }: { round: DistRound; lev
     <View style={{ flex: 1, width, gap: space.s3, minHeight: compact ? 200 : 260 }}>
       {level === 5 ? <PlacaCidades from={from} to={to} /> : (
         <View style={{ gap: space.s1 }}>
-          <Texto variant="rotulo" muted>Distância por estrada</Texto>
-          <Texto variant="pergunta">{`${label(from)} → ${label(to)}`}</Texto>
+          <Texto variant="rotulo" muted>Qual é a distância por estrada?</Texto>
+          <Texto variant="titulo" accessibilityRole="header">{`${label(from)} → ${label(to)}`}</Texto>
           {level === 1 ? <Texto variant="corpo" muted style={{ fontFamily: font.mono }}>{`${anchor.label}: ${formatQuantity(anchor.km, 'km', 0)}`}</Texto> : null}
         </View>
       )}

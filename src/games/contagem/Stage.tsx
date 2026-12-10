@@ -17,7 +17,7 @@ export function Stage({ round, level }: { round: ContagemRound; level: number; r
   );
   return (
     <View style={{ flex: 1, gap: space.s3, minHeight: compact ? 220 : 280 }}>
-      <Texto variant="rotulo" muted>{level === 1 ? 'Quantos pontos? Fileiras de 10.' : round.kind === 'multidao' ? 'Quantas pessoas?' : 'Quantos pontos?'}</Texto>
+      <Texto variant="rotulo" muted>{level === 1 ? 'Quantos pontos? · Fileiras de 10' : round.kind === 'multidao' ? 'Quantas pessoas?' : 'Quantos pontos?'}</Texto>
       <View style={{ flex: 1 }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {scene ? (
           <Svg width={box.w} height={box.h} accessibilityLabel="Cena a contar">

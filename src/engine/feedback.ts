@@ -5,7 +5,18 @@ import { isMosca, relativeError } from './scoring';
 export function feedbackLine(guess: number, real: number, unit: Unit, decimals = 0): string {
   const rel = formatPercent(relativeError(guess, real));
   if (isMosca(guess, real)) return `Na mosca: ${rel} de diferença.`;
-  return `Errou por ${formatQuantity(Math.abs(guess - real), unit, decimals)} (${rel}).`;
+  return `Errou por ${formatQuantity(Math.abs(guess - real), unit, decimals)} (${relText(guess, real)}).`;
+}
+
+/**
+ * Erro relativo legível: até o dobro, em porcentagem (17%); acima disso, em vezes (3,2× o real; 4× abaixo do real).
+ * "99.100%" não diz nada; "1.000× o real" diz.
+ */
+export function relText(guess: number, real: number): string {
+  const r = guess / real;
+  if (r >= 2) return `${formatNumber(r, r < 10 ? 1 : 0)}× o real`;
+  if (r <= 0.5) return `${formatNumber(1 / r, 1 / r < 10 ? 1 : 0)}× abaixo do real`;
+  return formatPercent(relativeError(guess, real));
 }
 
 /** Cota da régua de erro: "−212 km (17%)" (negativo = subestimou). */

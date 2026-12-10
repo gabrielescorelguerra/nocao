@@ -110,3 +110,45 @@ Haptics, springs nativos, MMKV, fonte do sistema de verdade (a simulação multi
 - Rótulos de cidade no mapa: 12 sp fixos; a posição (esquerda/direita, acima/abaixo) é escolhida testando combinações sem sobreposição nem corte. O SVG usa toda a largura do palco para dar folga lateral aos rótulos.
 - Alternativas de distância nunca passam de 6.000 km (acima do maior trecho possível, entregariam a resposta).
 - Tema escuro: o contorno dos estados (`rule`) fica discreto sobre `paperRaised`; segue a especificação de tokens.
+
+## Refinamento editorial (v2)
+
+A simplicidade é a decisão, não a falta dela: cada tela se organiza em torno de uma intenção, e o vazio separa o que se pergunta do que se responde.
+
+### Papéis tipográficos (`Texto`)
+
+| Papel | Uso | Spec |
+|---|---|---|
+| display | nome de tela, enunciado curto (≤ 26 caracteres) | 800 · 40 · entrelinha 1,08 · tracking −0,8 |
+| titulo | enunciado longo, nomes no índice | 800 · 28 · 1,12 · −0,4 |
+| pergunta | nome de linha, mensagem de progressão | 800 · 20 · 1,2 |
+| destaque | rótulo forte de linha | 800 · 14 |
+| corpo | texto corrido | 600 · 16 · 1,4 |
+| rotulo | legenda em caixa alta | 600 · 12 · tracking 1 |
+
+Número com unidade é sempre Mono, inclusive nas alternativas. A exceção é a placa de Distâncias, que imita sinalização de estrada.
+
+### Filetes em vez de caixas
+
+- **Filete ink 1,5dp**: abre um grupo (lista de jogos, tabela de níveis, seções do perfil, linha de resposta).
+- **Filete hairline `rule`**: separa itens do grupo e colunas de tabela de números.
+- **Caixas** só onde algo é instrumento ou alvo: teclado (uma grade riscada única), alternativas, régua, Marco. Nenhum card de conteúdo.
+
+### Estados (mesmos códigos em todo o app)
+
+| Estado | Medidor (home) | Tabela de níveis | Faixa de rodadas |
+|---|---|---|---|
+| Concluído | casa cheia no acento | barra de 4dp no acento + melhor | segmento no acento; 100 pts ganha traço `mark` |
+| Atual | contorno ink | barra ink + "A jogar" | segmento ink |
+| Bloqueado / por vir | contorno `rule` | texto `inkMuted` + "Bloqueado" | segmento `rule` |
+
+Pressionado: linhas ganham `paperRaised`; alternativas e teclas invertem (acento ou ink). Selecionado (tema, categoria): preenchimento ink, texto `paper`.
+
+### Arquitetura das telas
+
+- **Índice (home)**: título, uma linha de leitura (como o caderno funciona ou onde o jogador está), jogos numerados com número no acento, melhor resultado à direita como número de página, medidor de níveis na linha de base. Perfil é um quadrado no canto, porque é secundário.
+- **Ficha do jogo**: carimbo de cor, nome, descrição, tabela Sessões / Melhor / Erro médio (só depois de jogar), categoria (Preço), tabela de níveis com o modo de resposta de cada um e o critério de liberação. "Jogar N*x*" fica fixo embaixo, no alcance do polegar.
+- **Sessão**: cabeçalho de uma linha (fechar, jogo · nível, rodada, pontos) e faixa de 10 segmentos. Enunciado no topo; dados de apoio (referência, medidas) ancorados na base do palco, sobre um filete; resposta embaixo. "Próxima" ocupa o lugar de "Responder".
+- **Leitura da estimativa**: legenda + valor grande sobre filete ink, como a linha de resposta de um formulário. Em minutos, mostra a conversão ("= 2 h 15 min").
+- **Feedback**: real (contador) e pontos da rodada lado a lado; régua de erro com marcadores rotulados ("real", "você"). Erro acima do dobro aparece em vezes ("3,2× o real"), não em porcentagem.
+- **Resultado**: total grande e progressão no Marco; colunas das 10 rodadas (ritmo da sessão); erro médio e na mosca em tabela; tendência; itens que voltam. Uma ação principal e duas secundárias lado a lado.

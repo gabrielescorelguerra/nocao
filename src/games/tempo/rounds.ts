@@ -1,4 +1,4 @@
-import { makeChoices } from '@/engine/choices';
+import { makeChoices, plausibleMinutes } from '@/engine/choices';
 import { drawItems } from '@/engine/draw';
 import type { Rand } from '@/engine/rng';
 import type { RoundBase } from '@/engine/session';
@@ -18,6 +18,6 @@ export function generateRounds(level: number, count: number, { rand, due }: { ra
   const spread = level === 1 ? 'wide' : level === 2 ? 'close' : undefined;
   return drawItems(pool, count, rand, { due }).map(({ id, item }) => ({
     id, item, answer: item.min,
-    choices: spread ? makeChoices(item.min, spread, rand, { cap: MAX_PLAUSIBLE_MIN }).choices : undefined,
+    choices: spread ? makeChoices(item.min, spread, rand, { cap: MAX_PLAUSIBLE_MIN, round: plausibleMinutes }).choices : undefined,
   }));
 }

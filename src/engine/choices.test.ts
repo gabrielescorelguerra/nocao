@@ -50,3 +50,11 @@ test('com teto: nenhuma alternativa passa do máximo plausível', () => {
     });
   }
 });
+
+test('durações redondas', () => {
+  const { plausibleMinutes } = require('./choices');
+  expect(plausibleMinutes(610)).toBe(600);
+  expect(plausibleMinutes(97)).toBe(95);
+  expect(plausibleMinutes(2000)).toBe(1980);
+  expect(plausibleMinutes(40)).toBe(40);
+});

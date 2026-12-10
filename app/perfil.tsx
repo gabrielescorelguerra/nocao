@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'expo-router';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { border, font, maxColumn, radius, screenMargin, size, space, ThemeProvider, touch, useTheme } from '@/theme';
 import { Texto } from '@/components/Texto';
+import { Voltar } from '@/components/Voltar';
 import { Avatar } from '@/components/Avatar';
 import { Quantidade } from '@/components/Quantidade';
 import { games } from '@/games/registry';
@@ -16,8 +16,8 @@ const modeLabel: Record<ThemeMode, string> = { sistema: 'Sistema', claro: 'Claro
 
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <View style={{ gap: space.s2 }}>
-      <Texto variant="rotulo" muted>{titulo}</Texto>
+    <View style={{ gap: space.s3 }}>
+      <Texto variant="rotulo" muted style={{ paddingBottom: space.s2, borderBottomWidth: border.ink, borderColor: useTheme().ink }}>{titulo}</Texto>
       {children}
     </View>
   );
@@ -44,16 +44,12 @@ function Tela() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.paper }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: maxColumn, alignSelf: 'center', padding: screenMargin, paddingBottom: space.s12, gap: space.s6 }}>
-        <Link href="/" asChild>
-          <Pressable accessibilityRole="link" accessibilityLabel="Voltar ao caderno" style={{ minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start' }}>
-            <Texto variant="corpo" muted>Caderno</Texto>
-          </Pressable>
-        </Link>
+        <Voltar />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s4 }}>
           <Avatar id={profile.avatar} size={64} />
           <View style={{ flex: 1 }}>
             <Texto variant="rotulo" muted>Perfil</Texto>
-            <Texto variant="titulo" numberOfLines={2}>{profile.name || 'Sem nome'}</Texto>
+            <Texto variant="display" numberOfLines={2}>{profile.name || 'Sem nome'}</Texto>
           </View>
         </View>
 
@@ -71,7 +67,7 @@ function Tela() {
               const ativo = a === profile.avatar;
               return (
                 <Pressable key={a} accessibilityRole="radio" accessibilityState={{ selected: ativo }} accessibilityLabel={`Avatar ${i + 1}`} onPress={() => store.set({ avatar: a })}
-                  style={{ width: touch.key + space.s2, height: touch.key + space.s2, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: border.ink, borderColor: ativo ? t.ink : t.rule }}>
+                  style={{ width: touch.key + space.s2, height: touch.key + space.s2, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 2, borderColor: ativo ? t.ink : 'transparent' }}>
                   <Avatar id={a} size={touch.min} />
                 </Pressable>
               );
