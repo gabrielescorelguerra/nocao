@@ -5,7 +5,7 @@ import { Botao } from './Botao';
 import { Quantidade } from './Quantidade';
 import { Teclado } from './Teclado';
 import { Regua } from '@/instruments/Regua';
-import { formatUnit, type Unit } from '@/units/format';
+import { formatMinuteTick, formatUnit, type Unit } from '@/units/format';
 import type { AnswerSpec } from '@/games/types';
 import { formatTyped, parseTyped, typeKey } from '@/engine/typing';
 
@@ -31,7 +31,7 @@ export function AnswerPanel({ spec, unit, choices, placa, width, onAnswer }: {
         <View style={{ alignItems: 'center', minHeight: size.s28 * 1.3 }}>
           {ruler != null ? <Quantidade value={ruler} unit={unit} step="s28" decimals={0} /> : <Text style={{ fontFamily: font.sans, fontSize: size.s14, color: t.inkMuted }}>Arraste o marcador na régua.</Text>}
         </View>
-        <Regua width={width} scale={spec.scale} ticks={spec.ticks} value={ruler} onChange={setRuler} />
+        <Regua width={width} scale={spec.scale} ticks={spec.ticks} value={ruler} onChange={setRuler} tickLabel={unit === 'min' ? formatMinuteTick : undefined} />
         <Botao rotulo="Responder" placa={placa} desabilitado={ruler == null} onPress={() => ruler != null && onAnswer(ruler)} />
       </View>
     );

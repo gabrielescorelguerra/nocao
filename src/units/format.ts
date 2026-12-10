@@ -30,7 +30,8 @@ export const UNIT_DECIMALS: Record<Unit, number> = {
 };
 
 /** Formata com as casas padrão da unidade. */
-export const formatUnit = (value: number, unit: Unit) => formatQuantity(value, unit, UNIT_DECIMALS[unit]);
+export const formatUnit = (value: number, unit: Unit) =>
+  unit === 'min' && Math.round(value) >= 60 ? formatDuration(value) : formatQuantity(value, unit, UNIT_DECIMALS[unit]);
 
 /** 860 min -> "14 h 20 min"; abaixo de 1 h só minutos. */
 export function formatDuration(totalMin: number): string {
@@ -38,4 +39,11 @@ export function formatDuration(totalMin: number): string {
   if (m < 60) return `${m}${THIN_SPACE}min`;
   const h = Math.floor(m / 60), r = m % 60;
   return r ? `${formatNumber(h, 0)}${THIN_SPACE}h ${r}${THIN_SPACE}min` : `${formatNumber(h, 0)}${THIN_SPACE}h`;
+}
+
+/** Rótulo curto de graduação de régua em minutos: 1 min, 10 min, 1 h, 10 h, 7 d. */
+export function formatMinuteTick(m: number): string {
+  if (m < 60) return `${formatNumber(m, 0)} min`;
+  if (m < 1440) return `${formatNumber(m / 60, 0)} h`;
+  return `${formatNumber(m / 1440, 0)} d`;
 }

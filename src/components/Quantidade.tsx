@@ -1,6 +1,6 @@
 import { Text, type TextStyle } from 'react-native';
 import { font, size, useTheme } from '@/theme';
-import { formatNumber, THIN_SPACE, type Unit } from '@/units/format';
+import { formatDuration, formatNumber, THIN_SPACE, type Unit } from '@/units/format';
 
 type Step = keyof typeof size;
 const unitStep: Record<Step, Step> = { s12: 's12', s14: 's12', s16: 's14', s20: 's16', s28: 's20', s40: 's28', s64: 's40' };
@@ -10,6 +10,9 @@ export function Quantidade({ value, unit, step = 's20', decimals = 1, color, sty
   value: number; unit: Unit; step?: Step; decimals?: number; color?: string; style?: TextStyle;
 }) {
   const t = useTheme();
+  const base = { fontFamily: font.mono, fontSize: size[step], color: color ?? t.ink, fontVariant: ['tabular-nums' as const] };
+  // Minutos grandes viram "2 h 15 min".
+  if (unit === 'min' && Math.round(value) >= 60) return <Text style={[base, style]}>{formatDuration(value)}</Text>;
   return (
     <Text style={[{ fontFamily: font.mono, fontSize: size[step], color: color ?? t.ink, fontVariant: ['tabular-nums'] }, style]}>
       {formatNumber(value, decimals)}
