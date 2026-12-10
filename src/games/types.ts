@@ -24,13 +24,15 @@ export type GameMeta = {
   /** Alternativas com filete branco interno (placa de indicação). */
   alternativaPlaca?: boolean;
   levels: readonly LevelDef[];
+  /** Categorias que o jogador escolhe antes da sessão. O primeiro item deve ser "todas". */
+  categories?: readonly { id: string; nome: string }[];
 };
 
 /** Meta + lógica. Cada jogo exporta um destes e o registry o lista. */
 export type GameDefinition<R extends RoundBase = RoundBase> = GameMeta & {
   roundsPerSession: number;
   /** Sorteia as rodadas de uma sessão. `due` = ids a repetir antes (repetição espaçada). */
-  generateRounds(level: number, count: number, ctx: { rand: Rand; due: readonly string[] }): R[];
+  generateRounds(level: number, count: number, ctx: { rand: Rand; due: readonly string[]; category?: string }): R[];
   /** Nota de rodapé depois da resposta, gerada dos dados. */
   contextNote(round: R): string;
   /** "Florianópolis SC → Brasília DF": nome curto da rodada, para listar os mais errados. */

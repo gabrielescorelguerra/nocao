@@ -28,10 +28,17 @@ test('todas as unidades formatam com as casas padrão', () => {
     [72.4, 'kg', '72,4'], [500, 'g', '500'], [45, 'min', '45'], [3.5, 'h', '3,5'], [12.5, 'km/l', '12,5'], [110, 'km/h', '110'], [87, 'un', '87'],
   ];
   for (const [v, u, n] of cases) expect(formatUnit(v, u)).toBe(`${n}${THIN_SPACE}${u}`);
-  expect(Object.keys(UNIT_DECIMALS)).toHaveLength(13);
+  expect(Object.keys(UNIT_DECIMALS)).toHaveLength(14);
 });
 test('duração em h e min', () => {
   expect(formatDuration(860)).toBe(`14${THIN_SPACE}h 20${THIN_SPACE}min`);
   expect(formatDuration(120)).toBe(`2${THIN_SPACE}h`);
   expect(formatDuration(45)).toBe(`45${THIN_SPACE}min`);
+});
+
+test('reais: símbolo antes do número, centavos só quando existem', () => {
+  expect(formatUnit(5, 'R$')).toBe(`R$${THIN_SPACE}5`);
+  expect(formatUnit(4.5, 'R$')).toBe(`R$${THIN_SPACE}4,50`);
+  expect(formatUnit(80000, 'R$')).toBe(`R$${THIN_SPACE}80.000`);
+  expect(formatUnit(1234.567, 'R$')).toBe(`R$${THIN_SPACE}1.234,57`);
 });

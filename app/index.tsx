@@ -81,7 +81,7 @@ function Home() {
             {games.map((g) => <Linha key={g.id} game={g} />)}
           </View>
         </View>
-        <View>
+        {soon.length > 0 ? <View>
           <Texto variant="rotulo" muted style={{ marginBottom: space.s2 }}>Em preparação</Texto>
           <View style={{ borderTopWidth: border.hairline, borderColor: t.rule }}>
             {soon.map((g) => (
@@ -94,7 +94,7 @@ function Home() {
               </View>
             ))}
           </View>
-        </View>
+        </View> : null}
         {__DEV__ ? (
           <Link href="/_style"><Texto variant="corpo" muted>Style tile</Texto></Link>
         ) : null}

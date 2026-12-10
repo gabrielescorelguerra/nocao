@@ -1,4 +1,4 @@
-export type Unit = 'km' | 'm' | 'm²' | 'L' | 'ml' | 'kg' | 'g' | 'min' | 'h' | 'km/l' | 'km/h' | 'pts' | 'un';
+export type Unit = 'km' | 'm' | 'm²' | 'L' | 'ml' | 'kg' | 'g' | 'min' | 'h' | 'km/l' | 'km/h' | 'pts' | 'un' | 'R$';
 
 /** Espaço fino entre número e unidade (U+202F, estreito e sem quebra). */
 export const THIN_SPACE = ' ';
@@ -15,7 +15,18 @@ export function formatNumber(value: number, maxDecimals = 1): string {
   return sign + grouped + (dec ? ',' + dec : '');
 }
 
+/** Número de um preço: inteiro sem centavos, senão sempre 2 casas ("4,50"). */
+export function formatMoneyNumber(value: number): string {
+  const r = Math.round(value * 100) / 100;
+  if (Number.isInteger(r)) return formatNumber(r, 0);
+  const [int, dec] = r.toFixed(2).split('.');
+  return `${formatNumber(Number(int), 0)},${dec}`;
+}
+/** "R$ 4,50": o símbolo vem antes do número. */
+export const formatBRL = (value: number) => `R$${THIN_SPACE}${formatMoneyNumber(value)}`;
+
 export function formatQuantity(value: number, unit: Unit, maxDecimals = 1): string {
+  if (unit === 'R$') return formatBRL(value);
   return `${formatNumber(value, maxDecimals)}${THIN_SPACE}${unit}`;
 }
 
@@ -26,7 +37,7 @@ export function formatPercent(fraction: number): string {
 
 /** Casas decimais padrão por unidade (o que é razoável mostrar). */
 export const UNIT_DECIMALS: Record<Unit, number> = {
-  km: 0, m: 0, 'm²': 0, L: 1, ml: 0, kg: 1, g: 0, min: 0, h: 1, 'km/l': 1, 'km/h': 0, pts: 0, un: 0,
+  km: 0, m: 0, 'm²': 0, L: 1, ml: 0, kg: 1, g: 0, min: 0, h: 1, 'km/l': 1, 'km/h': 0, pts: 0, un: 0, 'R$': 0,
 };
 
 /** Formata com as casas padrão da unidade. */
@@ -46,4 +57,11 @@ export function formatMinuteTick(m: number): string {
   if (m < 60) return `${formatNumber(m, 0)} min`;
   if (m < 1440) return `${formatNumber(m / 60, 0)} h`;
   return `${formatNumber(m / 1440, 0)} d`;
+}
+
+/** Rótulo curto de graduação de régua em reais: R$ 1, R$ 100, R$ 10 mil, R$ 1 mi. */
+export function formatMoneyTick(v: number): string {
+  if (v >= 1_000_000) return `R$${THIN_SPACE}${formatNumber(v / 1_000_000, 0)} mi`;
+  if (v >= 1000) return `R$${THIN_SPACE}${formatNumber(v / 1000, 0)} mil`;
+  return `R$${THIN_SPACE}${formatNumber(v, 0)}`;
 }

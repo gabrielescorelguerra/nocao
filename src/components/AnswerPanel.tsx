@@ -5,7 +5,7 @@ import { Botao } from './Botao';
 import { Quantidade } from './Quantidade';
 import { Teclado } from './Teclado';
 import { Regua } from '@/instruments/Regua';
-import { formatMinuteTick, formatUnit, type Unit } from '@/units/format';
+import { formatMinuteTick, formatMoneyTick, formatUnit, type Unit } from '@/units/format';
 import type { AnswerSpec } from '@/games/types';
 import { formatTyped, parseTyped, typeKey } from '@/engine/typing';
 
@@ -31,7 +31,7 @@ export function AnswerPanel({ spec, unit, choices, placa, width, onAnswer }: {
         <View style={{ alignItems: 'center', minHeight: size.s28 * 1.3 }}>
           {ruler != null ? <Quantidade value={ruler} unit={unit} step="s28" decimals={0} /> : <Text style={{ fontFamily: font.sans, fontSize: size.s14, color: t.inkMuted }}>Arraste o marcador na régua.</Text>}
         </View>
-        <Regua width={width} scale={spec.scale} ticks={spec.ticks} value={ruler} onChange={setRuler} tickLabel={unit === 'min' ? formatMinuteTick : undefined} />
+        <Regua width={width} scale={spec.scale} ticks={spec.ticks} value={ruler} onChange={setRuler} tickLabel={unit === 'min' ? formatMinuteTick : unit === 'R$' ? formatMoneyTick : undefined} />
         <Botao rotulo="Responder" placa={placa} desabilitado={ruler == null} onPress={() => ruler != null && onAnswer(ruler)} />
       </View>
     );
@@ -43,7 +43,7 @@ export function AnswerPanel({ spec, unit, choices, placa, width, onAnswer }: {
       <View style={{ flexDirection: 'row', alignItems: 'baseline', minHeight: size.s40 * 1.3 }} accessible accessibilityLabel={txt ? `${formatTyped(txt)} ${unit}` : 'Digite a distância'}>
         {txt ? (
           <Text style={{ fontFamily: font.mono, fontSize: size.s40, color: t.ink, fontVariant: ['tabular-nums'] }}>
-            {formatTyped(txt)}<Text style={{ fontSize: size.s20, color: t.inkMuted }}>{` ${unit}`}</Text>
+            {unit === 'R$' ? <Text style={{ fontSize: size.s20, color: t.inkMuted }}>{'R$ '}</Text> : null}{formatTyped(txt)}{unit === 'R$' ? null : <Text style={{ fontSize: size.s20, color: t.inkMuted }}>{` ${unit}`}</Text>}
           </Text>
         ) : <Text style={{ fontFamily: font.sans, fontSize: size.s14, color: t.inkMuted }}>{`Digite o valor em ${unit}.`}</Text>}
       </View>

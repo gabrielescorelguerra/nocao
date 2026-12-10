@@ -23,7 +23,7 @@ import type { GameDefinition } from '@/games/types';
 type Action = { type: 'answer'; guess: number } | { type: 'next' };
 const reduce = (s: Session<RoundBase>, a: Action) => (a.type === 'answer' ? answer(s, a.guess) : next(s));
 
-function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number; onAgain: () => void }) {
+function Sessao({ game, level, category, onAgain }: { game: GameDefinition; level: number; category?: string; onAgain: () => void }) {
   const t = useTheme();
   const reduced = useReducedMotion();
   const compact = useCompact();
@@ -34,7 +34,7 @@ function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number;
   const mode = levelDef.answer.kind === 'choices' ? 'choice' : 'numeric';
 
   const [state, dispatch] = useReducer(reduce, undefined, () =>
-    startSession(game.generateRounds(level, game.roundsPerSession, { rand: Math.random, due: progress.due }), mode));
+    startSession(game.generateRounds(level, game.roundsPerSession, { rand: Math.random, due: progress.due, category }), mode));
   const round = state.rounds[Math.min(state.index, state.rounds.length - 1)];
   const last = state.answers[state.answers.length - 1];
   const revealed = state.phase === 'revealed';
@@ -69,7 +69,7 @@ function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number;
         <Coluna><Resultado result={result} unit={game.unit} placa={game.alternativaPlaca} nextLevel={nextLevel}
           insight={game.biasInsight?.(state.rounds, state.answers)}
           worst={result.worst.map((w) => ({ label: game.roundLabel(byId.get(w.roundId)!), guess: w.guess, real: w.real, signedRel: w.signedRel }))}
-          onNextLevel={() => router.replace({ pathname: '/jogo/[id]/sessao', params: { id: game.id, level: String(nextLevel) } })}
+          onNextLevel={() => router.replace({ pathname: '/jogo/[id]/sessao', params: { id: game.id, level: String(nextLevel), ...(category ? { cat: category } : {}) } })}
           onAgain={onAgain}
           onExit={() => router.replace({ pathname: '/jogo/[id]', params: { id: game.id } })} /></Coluna>
       </SafeAreaView>
@@ -105,10 +105,10 @@ function Sessao({ game, level, onAgain }: { game: GameDefinition; level: number;
 }
 
 export default function SessaoRoute() {
-  const { id, level } = useLocalSearchParams<{ id: string; level: string }>();
+  const { id, level, cat } = useLocalSearchParams<{ id: string; level: string; cat?: string }>();
   const game = gameById(String(id));
   const [run, setRun] = useState(0); // "Jogar de novo" remonta a sessão, sorteando outras rodadas
   const n = Math.max(1, Number(level) || 1);
   if (!game || n > game.levels.length) return null;
-  return <ThemeProvider accent={game.id}><Sessao key={`${n}:${run}`} game={game} level={n} onAgain={() => setRun((r) => r + 1)} /></ThemeProvider>;
+  return <ThemeProvider accent={game.id}><Sessao key={`${n}:${run}:${cat ?? ''}`} game={game} level={n} category={cat} onAgain={() => setRun((r) => r + 1)} /></ThemeProvider>;
 }

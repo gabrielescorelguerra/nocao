@@ -12,5 +12,6 @@ export function feedbackLine(guess: number, real: number, unit: Unit, decimals =
 export function errorCota(guess: number, real: number, unit: Unit, decimals = 0): string {
   const diff = guess - real;
   const sign = diff < 0 ? '−' : '+';
-  return `${sign}${formatNumber(Math.abs(diff), decimals)} ${unit} (${formatPercent(relativeError(guess, real))})`;
+  const qty = unit === 'R$' ? formatQuantity(Math.abs(diff), unit, decimals) : `${formatNumber(Math.abs(diff), decimals)} ${unit}`;
+  return `${sign}${qty} (${formatPercent(relativeError(guess, real))})`;
 }

@@ -1,7 +1,7 @@
 import type { KV } from './storage';
 
 /** Avatar = um dos pictogramas dos jogos (ids do acento). Sem foto: não há permissão nem módulo extra. */
-export const AVATARS = ['distancias', 'tempo', 'carro', 'capacidade', 'medidas', 'bairros', 'espaco', 'contagem'] as const;
+export const AVATARS = ['distancias', 'tempo', 'carro', 'capacidade', 'medidas', 'bairros', 'espaco', 'contagem', 'preco'] as const;
 export type AvatarId = (typeof AVATARS)[number];
 export type ThemeMode = 'sistema' | 'claro' | 'escuro';
 export const THEME_MODES: readonly ThemeMode[] = ['sistema', 'claro', 'escuro'];

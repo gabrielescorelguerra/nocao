@@ -34,6 +34,7 @@ export const accents = {
   medidas: { light: '#7D5F0E', dark: '#D1AC48' },
   espaco: { light: '#5A3E8F', dark: '#B8A2E8' },
   contagem: { light: '#8A3558', dark: '#E59BBA' },
+  preco: { light: '#4F6B10', dark: '#B5D060' },
   bairros: { light: '#9A4430', dark: '#E08A74' },
 } as const;
 

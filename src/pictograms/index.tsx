@@ -81,5 +81,6 @@ export const pictograms = {
   medidas: BalancaIcone,
   espaco: Espaco,
   contagem: Contagem,
+  preco: Etiqueta,
   bairros: Quarteirao,
 } as const;
