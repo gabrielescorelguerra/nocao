@@ -33,6 +33,7 @@ export const accents = {
   // Ajustado de #8A6A12 (paper 4,33:1, abaixo de AA).
   medidas: { light: '#7D5F0E', dark: '#D1AC48' },
   espaco: { light: '#5A3E8F', dark: '#B8A2E8' },
+  contagem: { light: '#8A3558', dark: '#E59BBA' },
   bairros: { light: '#9A4430', dark: '#E08A74' },
 } as const;
 

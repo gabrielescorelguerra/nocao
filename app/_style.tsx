@@ -21,7 +21,7 @@ import { pictograms, Seta, Fechar } from '@/pictograms';
 
 const ids = Object.keys(accents) as AccentId[];
 const nomes: Record<AccentId, string> = {
-  distancias: 'Distâncias', tempo: 'Tempo de viagem', carro: 'Carro', capacidade: 'Capacidade', medidas: 'Medidas e massa', espaco: 'Espaço', bairros: 'Bairros e cidades',
+  distancias: 'Distâncias', tempo: 'Tempo de viagem', carro: 'Carro', capacidade: 'Capacidade', medidas: 'Medidas e massa', espaco: 'Espaço', contagem: 'Contagem', bairros: 'Bairros e cidades',
 };
 
 function Secao({ n, titulo, children }: { n: string; titulo: string; children: ReactNode }) {

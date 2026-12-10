@@ -1,4 +1,4 @@
-export type Unit = 'km' | 'm' | 'm²' | 'L' | 'ml' | 'kg' | 'g' | 'min' | 'h' | 'km/l' | 'km/h' | 'pts';
+export type Unit = 'km' | 'm' | 'm²' | 'L' | 'ml' | 'kg' | 'g' | 'min' | 'h' | 'km/l' | 'km/h' | 'pts' | 'un';
 
 /** Espaço fino entre número e unidade (U+202F, estreito e sem quebra). */
 export const THIN_SPACE = ' ';
@@ -26,7 +26,7 @@ export function formatPercent(fraction: number): string {
 
 /** Casas decimais padrão por unidade (o que é razoável mostrar). */
 export const UNIT_DECIMALS: Record<Unit, number> = {
-  km: 0, m: 0, 'm²': 0, L: 1, ml: 0, kg: 1, g: 0, min: 0, h: 1, 'km/l': 1, 'km/h': 0, pts: 0,
+  km: 0, m: 0, 'm²': 0, L: 1, ml: 0, kg: 1, g: 0, min: 0, h: 1, 'km/l': 1, 'km/h': 0, pts: 0, un: 0,
 };
 
 /** Formata com as casas padrão da unidade. */

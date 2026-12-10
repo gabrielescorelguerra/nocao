@@ -25,10 +25,10 @@ test('percentual', () => expect(formatPercent(0.17)).toBe('17%'));
 test('todas as unidades formatam com as casas padrão', () => {
   const cases: [number, Unit, string][] = [
     [1284, 'km', '1.284'], [350, 'm', '350'], [2500, 'm²', '2.500'], [2.5, 'L', '2,5'], [200, 'ml', '200'],
-    [72.4, 'kg', '72,4'], [500, 'g', '500'], [45, 'min', '45'], [3.5, 'h', '3,5'], [12.5, 'km/l', '12,5'], [110, 'km/h', '110'],
+    [72.4, 'kg', '72,4'], [500, 'g', '500'], [45, 'min', '45'], [3.5, 'h', '3,5'], [12.5, 'km/l', '12,5'], [110, 'km/h', '110'], [87, 'un', '87'],
   ];
   for (const [v, u, n] of cases) expect(formatUnit(v, u)).toBe(`${n}${THIN_SPACE}${u}`);
-  expect(Object.keys(UNIT_DECIMALS)).toHaveLength(12);
+  expect(Object.keys(UNIT_DECIMALS)).toHaveLength(13);
 });
 test('duração em h e min', () => {
   expect(formatDuration(860)).toBe(`14${THIN_SPACE}h 20${THIN_SPACE}min`);

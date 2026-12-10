@@ -80,5 +80,6 @@ export const pictograms = {
   capacidade: ProvetaIcone,
   medidas: BalancaIcone,
   espaco: Espaco,
+  contagem: Contagem,
   bairros: Quarteirao,
 } as const;
