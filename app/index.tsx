@@ -85,9 +85,12 @@ function Home() {
           <Texto variant="rotulo" muted style={{ marginBottom: space.s2 }}>Em preparação</Texto>
           <View style={{ borderTopWidth: border.hairline, borderColor: t.rule }}>
             {soon.map((g) => (
-              <View key={g.id} accessible style={{ minHeight: touch.min, justifyContent: 'center', paddingVertical: space.s2, borderBottomWidth: border.hairline, borderColor: t.rule }}>
-                <Texto variant="destaque" muted>{g.nome}</Texto>
-                <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>{g.descricao}</Texto>
+              <View key={g.id} accessible style={{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: space.s4, paddingVertical: space.s2, borderBottomWidth: border.hairline, borderColor: t.rule }}>
+                <g.Icon size={24} color={t.inkMuted} />
+                <View style={{ flex: 1 }}>
+                  <Texto variant="destaque" muted>{g.nome}</Texto>
+                  <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>{g.descricao}</Texto>
+                </View>
               </View>
             ))}
           </View>

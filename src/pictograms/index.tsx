@@ -45,6 +45,28 @@ export const Quarteirao = ({ size = 24, color }: P) =>
     <Path d="M13 13h8v8h-8z" stroke={color} {...common} />
   </>);
 
+export const Espaco = ({ size = 24, color }: P) =>
+  wrap(size, <>
+    <Rect x="5" y="5" width="14" height="14" stroke={color} {...common} />
+    <Path d="M2 5v14M1 5h2M1 19h2M5 22h14M5 21v2M19 21v2" stroke={color} {...common} />
+  </>);
+
+export const Contagem = ({ size = 24, color }: P) =>
+  wrap(size, <>
+    <Rect x="3" y="3" width="4" height="4" stroke={color} {...common} />
+    <Rect x="10" y="3" width="4" height="4" stroke={color} {...common} />
+    <Rect x="17" y="3" width="4" height="4" stroke={color} {...common} />
+    <Rect x="3" y="10" width="4" height="4" stroke={color} {...common} />
+    <Rect x="10" y="10" width="4" height="4" stroke={color} {...common} />
+    <Path d="M3 18h18M3 21h10" stroke={color} {...common} />
+  </>);
+
+export const Etiqueta = ({ size = 24, color }: P) =>
+  wrap(size, <>
+    <Path d="M3 3h10l8 8-10 10-8-8z" stroke={color} {...common} />
+    <Path d="M8 8h1" stroke={color} {...common} />
+  </>);
+
 export const Seta = ({ size = 24, color }: P) =>
   wrap(size, <Path d="M4 12h16M14 6l6 6-6 6" stroke={color} {...common} />);
 
