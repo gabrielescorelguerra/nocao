@@ -79,5 +79,6 @@ export const pictograms = {
   carro: Velocimetro,
   capacidade: ProvetaIcone,
   medidas: BalancaIcone,
+  espaco: Espaco,
   bairros: Quarteirao,
 } as const;
