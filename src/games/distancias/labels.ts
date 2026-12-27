@@ -6,7 +6,7 @@ type Opt = { side: Side; y: number };
 type Box = { x0: number; x1: number; y0: number; y1: number };
 type View = { x: number; y: number; w: number; h: number };
 
-const GLYPH_EM = 0.62; // largura média de uma letra maiúscula Overpass 600, em "em"
+const GLYPH_EM = 0.66; // largura de uma maiúscula em Plus Jakarta Sans 600, em "em": cobre 90% dos nomes de cidade (média 0,61)
 
 /**
  * Escolhe de que lado (e a que altura) vai o rótulo de cada cidade, testando as combinações:
