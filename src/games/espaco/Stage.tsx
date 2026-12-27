@@ -1,4 +1,3 @@
-import { Texto } from '@/components/Texto';
 import { Dado, Enunciado } from '@/components/Enunciado';
 import { formatNumber, formatQuantity } from '@/units/format';
 import { anchor, grupoNome } from './data';
@@ -14,6 +13,6 @@ export function Stage({ round, level }: { round: EspacoRound; level: number; rev
         <Dado rotulo="Comprimento" valor={`${formatNumber(Math.max(dims.w, dims.h), 2)} m`} />
         <Dado rotulo="Largura" valor={`${formatNumber(Math.min(dims.w, dims.h), 2)} m`} />
       </>
-    ) : level >= 4 ? <Texto variant="corpo" muted>Responda em m².</Texto> : undefined;
+    ) : undefined;
   return <Enunciado rotulo={level >= 5 ? 'Qual é a área?' : `Qual é a área? · ${grupoNome[item.grupo]}`} titulo={item.nome} dados={dados} />;
 }

@@ -11,6 +11,7 @@ export const espaco: GameDefinition<EspacoRound> = {
   generateRounds,
   contextNote,
   roundLabel,
+  ancora: roundLabel,
   biasInsight,
   Stage,
 };

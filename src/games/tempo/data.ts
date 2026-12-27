@@ -5,7 +5,7 @@ export type Item = { id: string; nome: string; grupo: Grupo; tier: 1 | 2 | 3; mi
 // (voos e viagens variam: aqui vale o tempo típico anunciado). Valores em minutos.
 export const items: Item[] = [
   // Tier 1: coisas do dia a dia
-  { id: 'aula', nome: 'Uma aula de 50 minutos', grupo: 'rotina', tier: 1, min: 50 },
+  { id: 'aula', nome: 'Uma aula de colégio', grupo: 'rotina', tier: 1, min: 50 },
   { id: 'ovo', nome: 'Cozinhar um ovo duro', grupo: 'cozinha', tier: 1, min: 10 },
   { id: 'miojo', nome: 'Preparar macarrão instantâneo', grupo: 'cozinha', tier: 1, min: 3 },
   { id: 'arroz', nome: 'Cozinhar arroz na panela', grupo: 'cozinha', tier: 1, min: 20 },
@@ -38,10 +38,10 @@ export const items: Item[] = [
   { id: 'voo-sin-ny', nome: 'Voo Singapura → Nova York (o mais longo)', grupo: 'viagem', tier: 3, min: 1120 },
   { id: 'wimbledon', nome: 'Jogo mais longo de Wimbledon (Isner × Mahut)', grupo: 'esporte', tier: 3, min: 665 },
   { id: 'apollo', nome: 'Missão Apollo 11, da decolagem à volta', grupo: 'ciclos', tier: 3, min: 11_718 },
-  { id: 'mes', nome: 'Um mês de 30 dias', grupo: 'ciclos', tier: 3, min: 43_200 },
+  { id: 'mes', nome: 'Um mês', grupo: 'ciclos', tier: 3, min: 43_200 },
   { id: 'copa', nome: 'A Copa do Mundo de 2022, do primeiro ao último jogo', grupo: 'esporte', tier: 3, min: 41_760 },
   { id: 'lua', nome: 'Uma volta da Lua em torno da Terra', grupo: 'ciclos', tier: 3, min: 39_312 },
-  { id: 'gestacao', nome: 'Gestação humana (40 semanas)', grupo: 'ciclos', tier: 3, min: 403_200 },
+  { id: 'gestacao', nome: 'Gestação humana', grupo: 'ciclos', tier: 3, min: 403_200 },
   { id: 'ano', nome: 'Um ano', grupo: 'ciclos', tier: 3, min: 525_600 },
 ];
 

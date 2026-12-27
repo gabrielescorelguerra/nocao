@@ -1,37 +1,29 @@
-/* Gera os ícones do app (assets/*.png) a partir de um desenho SVG com as cores do tema. Rode: npm run icons */
+/* Gera os ícones do app (assets/*.png) com as cores do tema e a curva do app. Rode: npm run icons */
 import sharp from 'sharp';
-import { accents, base } from '../src/theme/colors';
+import { base } from '../src/theme/colors';
+import { blob, encosta } from '../src/components/blob';
 
-const C = { ...base.light, accent: accents.distancias.light };
+const C = base.dark;
 const N = 1024;
 
-// Desenho na grade de 1024. Tudo dentro da zona segura do ícone adaptativo (círculo central de ~676).
-const placa = (fill: string, line: string) => `
-  <rect x="212" y="268" width="600" height="340" rx="24" fill="${fill}"/>
-  <rect x="236" y="292" width="552" height="292" rx="12" fill="none" stroke="${line}" stroke-width="12"/>
-  <path d="M320 438h300M540 358l92 80-92 80" fill="none" stroke="${line}" stroke-width="32" stroke-linecap="butt" stroke-linejoin="miter"/>`;
-const regua = (ink: string, markFill: string) => `
-  <path d="M232 716h560" stroke="${ink}" stroke-width="16"/>
-  ${[232, 372, 512, 652, 792].map((x) => `<path d="M${x} 716v-56" stroke="${ink}" stroke-width="16"/>`).join('')}
-  <rect x="598" y="632" width="52" height="104" fill="${markFill}" stroke="${ink}" stroke-width="12"/>`;
-
-const grid = () => {
-  const lines: string[] = [];
-  for (let p = 0; p <= N; p += 64) lines.push(`<path d="M${p} 0V${N}M0 ${p}H${N}" stroke="${C.rule}" stroke-width="3" opacity="0.4"/>`);
-  return lines.join('');
-};
+// Curvas de nível descendo de um cume, juntas de um lado e abertas do outro. O cume é o valor real; as curvas, o quanto se erra.
+const RAIOS = [84, 168, 262, 384, 530, 700];
+const FORCA = [1, 0.85, 0.65, 0.42, 0.28, 0.18];
+const TRACO = 30;
+/** Curvas `de`..`ate` com o cume em (cx, cy). `plena`: sem transparência, para o monocromático e a abertura. */
+const curvas = (cor: string, de: number, ate: number, plena = false, cx = 566, cy = 452, traco = TRACO) =>
+  RAIOS.slice(de, ate).map((r, i) => {
+    const { dx, dy } = encosta(r, RAIOS[0]);
+    return `<path d="${blob(r, r, cx + dx, cy + dy)}" fill="none" stroke="${cor}" stroke-width="${traco}" stroke-opacity="${plena ? 1 : FORCA[de + i]}"/>`;
+  }).join('');
+const cume = (cor: string, cx = 566, cy = 452) => `<circle cx="${cx}" cy="${cy}" r="38" fill="${cor}"/>`;
+// Ícone adaptativo: a terceira curva fica centrada na zona segura (círculo central de ~676).
+const { dx, dy } = encosta(RAIOS[2], RAIOS[0]);
+const [AX, AY] = [N / 2 - dx, N / 2 - dy];
 
 const svg = (inner: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="0 0 ${N} ${N}">${inner}</svg>`);
-const art = placa(C.accent, C.onAccent) + regua(C.ink, C.mark);
-// Monocromático (ícone temático do Android 13+): placa vazada + régua, tudo em uma cor.
-const mono = `
-  <mask id="m"><rect width="${N}" height="${N}" fill="#fff"/>
-    <rect x="236" y="292" width="552" height="292" rx="12" fill="none" stroke="#000" stroke-width="12"/>
-    <path d="M320 438h300M540 358l92 80-92 80" fill="none" stroke="#000" stroke-width="32"/></mask>
-  <rect x="212" y="268" width="600" height="340" rx="24" fill="#000" mask="url(#m)"/>
-  <path d="M232 716h560" stroke="#000" stroke-width="16"/>
-  ${[232, 372, 512, 652, 792].map((x) => `<path d="M${x} 716v-56" stroke="#000" stroke-width="16"/>`).join('')}
-  <rect x="598" y="632" width="52" height="104" fill="#000"/>`;
+const fundo = `<rect width="${N}" height="${N}" fill="${C.paper}"/>`;
+const dentro = (cor: string, plena = false) => curvas(cor, 0, 3, plena, AX, AY) + cume(cor, AX, AY);
 
 async function out(name: string, s: Buffer, size = N) {
   await sharp(s).resize(size, size).png().toFile(`assets/${name}`);
@@ -39,11 +31,11 @@ async function out(name: string, s: Buffer, size = N) {
 }
 
 async function main() {
-  await out('icon.png', svg(`<rect width="${N}" height="${N}" fill="${C.paper}"/>${grid()}${art}`));
-  await out('android-icon-background.png', svg(`<rect width="${N}" height="${N}" fill="${C.paper}"/>${grid()}`));
-  await out('android-icon-foreground.png', svg(art));
-  await out('android-icon-monochrome.png', svg(mono));
-  await out('splash-icon.png', svg(art));
-  await out('favicon.png', svg(`<rect width="${N}" height="${N}" fill="${C.paper}"/>${art}`), 48);
+  await out('icon.png', svg(fundo + curvas(C.mark, 0, 6) + cume(C.mark)));
+  await out('android-icon-background.png', svg(fundo + curvas(C.mark, 3, 6, false, AX, AY)));
+  await out('android-icon-foreground.png', svg(dentro(C.mark)));
+  await out('android-icon-monochrome.png', svg(dentro('#000', true))); // ícone temático do Android 13+: uma cor só
+  await out('splash-icon.png', svg(dentro(C.mark, true))); // sobre o papel claro ou o escuro
+  await out('favicon.png', svg(fundo + curvas(C.mark, 0, 4, false, 566, 452, 54) + cume(C.mark)), 48);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

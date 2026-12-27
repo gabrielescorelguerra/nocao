@@ -27,7 +27,10 @@ export function Stage({ round, level, revealed, width }: { round: DistRound; lev
       )}
       <View style={{ flex: 1 }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {showMap && box.h > 60 ? (
-          <MapaBrasil key={`${round.id}:${route ? 'r' : 'p'}`} width={box.w} height={box.h} from={from} to={to} route={route} scaleBarKm={level === 1 ? 500 : undefined} />
+          // Solto do fluxo: o tamanho do mapa segue o vão, nunca o contrário.
+          <View style={{ position: 'absolute' }}>
+            <MapaBrasil key={`${round.id}:${route ? 'r' : 'p'}`} width={box.w} height={box.h} from={from} to={to} route={route} scaleBarKm={level === 1 ? 500 : undefined} />
+          </View>
         ) : null}
       </View>
     </View>

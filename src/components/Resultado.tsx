@@ -1,84 +1,90 @@
-import { ScrollView, Text, View } from 'react-native';
-import { border, font, screenMargin, size, space, useTheme } from '@/theme';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { accents, border, font, screenMargin, size, space, useColumnWidth, useCompact, useTheme } from '@/theme';
+import { gameById } from '@/games/registry';
+import { desvio, nocao, tendenciaTexto } from '@/engine/feedback';
+import { valorCurto } from '@/engine/entrada';
+import { posicao } from '@/engine/mapa';
+import { meanBias } from '@/engine/scoring';
+import type { Answer } from '@/engine/session';
+import type { Item } from '@/engine/treino';
+import { formatNumber } from '@/units/format';
 import { Botao } from './Botao';
-import { Marco } from './Marco';
-import { Quantidade } from './Quantidade';
-import { Sequencia } from './Sequencia';
+import { MapaNuvem } from './MapaDeErro';
+import { PontoJogo } from './PontoJogo';
 import { Texto } from './Texto';
-import { progressionText, signedPercent, type SessionResult } from '@/engine/result';
-import { formatNumber, formatPercent, formatUnit, type Unit } from '@/units/format';
 
-type Worst = { label: string; guess: number; real: number; signedRel: number };
-
-/** Célula da tabela de números (mesma forma da ficha do jogo). */
-function Numero({ rotulo, valor, first }: { rotulo: string; valor: string; first?: boolean }) {
-  const t = useTheme();
-  return (
-    <View style={{ flex: 1, gap: space.s1, paddingLeft: first ? 0 : space.s3, borderLeftWidth: first ? 0 : border.hairline, borderColor: t.rule }}>
-      <Texto variant="rotulo" muted>{rotulo}</Texto>
-      <Text style={{ fontFamily: font.mono, fontSize: size.s20, color: t.ink, fontVariant: ['tabular-nums'] }}>{valor}</Text>
-    </View>
-  );
-}
+export type Acao = { rotulo: string; onPress: () => void };
 
 /**
- * Fim de sessão, em ordem de importância: o total, o que isso significa para a progressão,
- * o ritmo das rodadas, os números, a tendência e os itens que voltam. Ações fixas embaixo.
+ * Fim de sessão, em ordem de importância: a noção (±%), a nuvem de palpites com a seta da tendência,
+ * o que isso quer dizer, a progressão e as rodadas que voltam. A primeira ação é a principal.
  */
-export function Resultado({ result, scores, worst, insight, unit, placa, nextLevel, onNextLevel, onAgain, onExit }: {
-  result: SessionResult; scores: readonly number[]; worst: Worst[]; insight?: string; unit: Unit; placa?: boolean;
-  nextLevel?: number; onNextLevel: () => void; onAgain: () => void; onExit: () => void;
+export function Resultado({ kicker, itens, answers, antes, progressao, insight, piores, acoes }: {
+  kicker: string; itens: readonly Item[]; answers: readonly Answer[]; /** Revisão: erro médio das mesmas rodadas antes. */ antes?: number;
+  progressao?: string; insight?: string; piores: readonly string[]; acoes: readonly Acao[];
 }) {
   const t = useTheme();
-  const prog = progressionText(result.progression);
+  const compact = useCompact();
+  const w = useColumnWidth();
+  const { height } = useWindowDimensions();
+  const porKey = new Map(itens.map((i) => [i.key, i]));
+  const n = Math.max(1, answers.length);
+  const erro = answers.reduce((s, a) => s + a.relError, 0) / n;
+  const vies = meanBias(answers.map((a) => a.signedLog));
+  const total = answers.reduce((s, a) => s + a.score, 0);
+  const tend = tendenciaTexto(vies);
+  const cor = (jogo: string) => accents[jogo as keyof typeof accents][t.scheme];
+  const misto = new Set(itens.map((i) => i.jogo)).size > 1;
+  const pontos = answers.map((a) => ({ ...posicao(a.guess, a.real, a.roundId), cor: cor(porKey.get(a.roundId)!.jogo) }));
+  const altura = Math.round(Math.min(340, Math.max(220, height * (compact ? 0.36 : 0.37))));
+  const [primeira, ...outras] = acoes;
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: screenMargin, gap: space.s6 }}>
-        <Marco rotulo="Total da sessão">
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: space.s3 }}>
-            <Quantidade value={result.total} unit="pts" step="s64" decimals={0} />
-            <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.inkMuted }}>{`de ${formatNumber(result.max, 0)}`}</Text>
+      <ScrollView contentContainerStyle={{ paddingTop: compact ? space.s4 : space.s6, paddingBottom: space.s6 }}>
+        <View style={{ paddingHorizontal: screenMargin, gap: space.s1 }}>
+          <Texto variant="rotulo" muted>{kicker}</Texto>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: space.s3 }}>
+            <Texto variant="marca" accessibilityRole="header" style={{ fontSize: size.s52, lineHeight: Math.round(size.s52 * 1.1) }}>{nocao(erro)}</Texto>
+            <Texto variant="corpo" muted>{antes != null ? `antes, ${nocao(antes)}` : 'erro médio'}</Texto>
           </View>
-          {prog ? <Texto variant="pergunta" style={{ marginTop: space.s2 }}>{prog}</Texto> : null}
-        </Marco>
-
-        <View style={{ gap: space.s2 }}>
-          <Texto variant="rotulo" muted>Rodadas</Texto>
-          <Sequencia scores={scores} />
         </View>
-
-        <View style={{ flexDirection: 'row', paddingVertical: space.s3, borderTopWidth: border.hairline, borderBottomWidth: border.hairline, borderColor: t.rule }}>
-          <Numero first rotulo="Erro médio" valor={formatPercent(result.summary.meanError)} />
-          <Numero rotulo="Na mosca" valor={`${result.mosca}/${result.rounds}`} />
+        <View style={{ marginVertical: space.s3 }}>
+          <MapaNuvem width={w} height={altura} pontos={pontos} vies={vies} margem={screenMargin} rotulo={`Seus ${answers.length} palpites no mapa. ${tend.titulo} ${tend.detalhe}`} />
         </View>
-
-        <View style={{ gap: space.s1 }}>
-          <Texto variant="pergunta" style={{ fontSize: size.s16, lineHeight: Math.round(size.s16 * 1.35) }}>{result.bias}</Texto>
-          {insight ? <Texto variant="corpo" muted>{insight}</Texto> : null}
+        <View style={{ paddingHorizontal: screenMargin, gap: space.s6 }}>
+          <View style={{ gap: space.s1 }}>
+            {progressao ? <Texto variant="pergunta" style={{ color: t.summit }}>{progressao}</Texto> : null}
+            <Texto variant="corpo">{tend.titulo}<Text style={{ color: t.inkMuted }}>{` ${tend.detalhe}${insight ? ` ${insight}` : ''}`}</Text></Texto>
+            <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.inkMuted }}>{`${formatNumber(total, 0)} de ${formatNumber(answers.length * 100, 0)} pontos`}</Text>
+          </View>
+          {piores.length ? (
+            <View>
+              <Texto variant="rotulo" muted style={{ paddingBottom: space.s2 }}>Mais longe do cume</Texto>
+              {piores.map((key) => {
+                const it = porKey.get(key)!, a = answers.find((x) => x.roundId === key)!, g = gameById(it.jogo)!;
+                return (
+                  <View key={key} accessible style={{ flexDirection: 'row', gap: space.s3, paddingVertical: space.s3, borderTopWidth: border.hairline, borderColor: t.rule }}>
+                    {misto ? <View style={{ marginTop: space.s2 }}><PontoJogo jogo={it.jogo} /></View> : null}
+                    <View style={{ flex: 1, gap: space.s1 }}>
+                      <Texto variant="destaque" style={{ fontSize: size.s16 }}>{g.roundLabel(it.round)}</Texto>
+                      <Text style={{ fontFamily: font.mono, fontSize: size.s14, lineHeight: Math.round(size.s14 * 1.5), color: t.inkMuted }}>
+                        {`${valorCurto(a.guess, g.unit)} → `}<Text style={{ color: t.ink }}>{valorCurto(a.real, g.unit)}</Text>{`\n${desvio(a.guess, a.real)}`}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
-
-        {worst.length ? (
-          <View>
-            <Texto variant="rotulo" muted style={{ paddingBottom: space.s2, borderBottomWidth: border.ink, borderColor: t.ink }}>Mais errados · voltam antes</Texto>
-            {worst.map((w) => (
-              <View key={w.label} style={{ paddingVertical: space.s3, gap: space.s1, borderBottomWidth: border.hairline, borderColor: t.rule }}>
-                <Texto variant="destaque" style={{ fontSize: size.s16 }}>{w.label}</Texto>
-                <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.inkMuted }}>
-                  {`${formatUnit(w.guess, unit)} → ${formatUnit(w.real, unit)}  (${signedPercent(w.signedRel)})`}
-                </Text>
-              </View>
-            ))}
+      </ScrollView>
+      <View style={{ paddingHorizontal: screenMargin, paddingTop: space.s3, paddingBottom: space.s4, gap: space.s2, borderTopWidth: border.hairline, borderColor: t.rule }}>
+        <Botao rotulo={primeira.rotulo} onPress={primeira.onPress} />
+        {outras.length ? (
+          <View style={{ flexDirection: 'row', gap: space.s2 }}>
+            {outras.map((a) => <View key={a.rotulo} style={{ flex: 1 }}><Botao rotulo={a.rotulo} variante="tonal" onPress={a.onPress} /></View>)}
           </View>
         ) : null}
-      </ScrollView>
-
-      {/* Uma ação principal; as outras duas lado a lado, menores. */}
-      <View style={{ paddingHorizontal: screenMargin, paddingTop: space.s3, paddingBottom: space.s4, gap: space.s2, borderTopWidth: border.hairline, borderColor: t.rule }}>
-        <Botao rotulo={nextLevel ? 'Próximo nível' : 'Jogar de novo'} placa={placa} onPress={nextLevel ? onNextLevel : onAgain} />
-        <View style={{ flexDirection: 'row', gap: space.s2 }}>
-          {nextLevel ? <View style={{ flex: 1 }}><Botao rotulo="De novo" variante="contorno" onPress={onAgain} /></View> : null}
-          <View style={{ flex: 1 }}><Botao rotulo="Caderno" variante="contorno" onPress={onExit} /></View>
-        </View>
       </View>
     </View>
   );

@@ -6,11 +6,15 @@ export function formatTyped(txt: string): string {
 }
 export const parseTyped = (txt: string) => Number(txt.replace(',', '.'));
 
-/** Aplica uma tecla ao texto digitado: no máximo 6 dígitos, uma vírgula, sem zeros à esquerda. */
+const MAX_DIGITOS = 9;
+
+/** Aplica uma tecla ao texto digitado: no máximo 9 dígitos (áreas chegam a 100 milhões), uma vírgula com até 2 casas, "000" de uma vez, sem zeros à esquerda. */
 export function typeKey(txt: string, k: string): string {
   if (k === '<') return txt.slice(0, -1);
   if (k === ',') return txt.includes(',') || txt === '' ? txt : txt + ',';
-  if (txt.replace(',', '').length >= 6) return txt;
+  if (txt.includes(',') && txt.split(',')[1].length >= 2) return txt;
+  if (k === '000' && (txt === '' || txt === '0' || txt.includes(','))) return txt;
+  if (txt.replace(',', '').length + k.length > MAX_DIGITOS) return txt;
   return txt === '0' ? k : txt + k;
 }
 

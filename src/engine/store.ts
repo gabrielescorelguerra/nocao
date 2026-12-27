@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { createProfileStore, type Profile } from './profile';
-import { emptyProgress, recordSession, type GameProgress } from './progress';
+import { createDiarioStore } from './diario';
+import { AVATARS, createProfileStore, type Profile } from './profile';
+import { emptyProgress, MAX_DUE, recordSession, type GameProgress } from './progress';
 import { defaultKV, type KV } from './storage';
+import { ROUNDS_PER_SESSION } from './scoring';
 import type { Summary } from './session';
 
 type Listener = () => void;
@@ -32,6 +34,15 @@ export function createProgressStore(kv: KV) {
       kv.set(key(id), JSON.stringify(p));
       listeners.forEach((l) => l());
     },
+    /** Treino e revisão: `erradas` voltam antes, `acertadas` saem da fila. Não conta sessão nem libera nível. */
+    ajustaFila(id: string, erradas: readonly string[], acertadas: readonly string[]) {
+      const p = get(id);
+      const due = [...erradas, ...p.due.filter((d) => !erradas.includes(d) && !acertadas.includes(d))].slice(0, MAX_DUE);
+      cache.set(id, { ...p, due });
+      version++;
+      kv.set(key(id), JSON.stringify(cache.get(id)));
+      listeners.forEach((l) => l());
+    },
   };
 }
 
@@ -55,4 +66,16 @@ export function useProfile(): Profile {
 export function useProgressVersion(): number {
   const s = progressStore();
   return useSyncExternalStore(s.subscribe, s.version, s.version);
+}
+
+let diarioSingleton: ReturnType<typeof createDiarioStore> | undefined;
+/** Dias, registros e âncoras. Na primeira abertura depois desta versão, aproveita o histórico de sessões que já existia. */
+export const diarioStore = () => (diarioSingleton ??= createDiarioStore(defaultKV(), () =>
+  AVATARS.flatMap((id) => progressStore().get(id).history.map((h) => ({ at: h.at, jogo: id, n: ROUNDS_PER_SESSION, erro: Math.min(1, h.meanError), vies: Math.log(h.biasFactor || 1) })))));
+
+/** Assina o diário e devolve o store: a tela lê `dias()`, `registros()` e `ancoras()` na hora de desenhar. */
+export function useDiario() {
+  const s = diarioStore();
+  useSyncExternalStore(s.subscribe, s.version, s.version);
+  return s;
 }

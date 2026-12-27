@@ -10,8 +10,18 @@ export const UNLOCK_MEAN_ERROR = 0.25;
 export const ROUNDS_PER_SESSION = 10;
 
 export const logError = (guess: number, real: number) => Math.abs(Math.log(guess / real));
-/** Erro relativo linear, o que se mostra ao jogador: |palpite − real| / real. */
+/** Erro relativo linear: |palpite − real| / real. */
 export const relativeError = (guess: number, real: number) => Math.abs(guess - real) / real;
+/**
+ * Erro de uma rodada na média: no máximo 100%. Para baixo o erro já não passa disso (palpite zero);
+ * sem o teto, um só palpite 75× acima apagaria as outras nove rodadas.
+ */
+export const roundError = (guess: number, real: number) => Math.min(1, relativeError(guess, real));
+/** Teto do viés por rodada: 4×, a borda do mapa. */
+const VIES_MAX = Math.log(4);
+/** Média de ln(palpite/real), com o mesmo cuidado contra um palpite muito fora. */
+export const meanBias = (logs: readonly number[]) =>
+  logs.length ? logs.reduce((s, l) => s + Math.max(-VIES_MAX, Math.min(VIES_MAX, l)), 0) / logs.length : 0;
 /** ln(palpite/real): negativo = subestimou. */
 export const signedLog = (guess: number, real: number) => Math.log(guess / real);
 

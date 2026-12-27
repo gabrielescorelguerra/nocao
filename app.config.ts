@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 // O carregador de config do Expo não resolve imports de src/: as cores espelham src/theme/colors.ts
 // (o teste app.config.test.ts garante que não divergem).
-export const splashColors = { light: '#F2EDE1', dark: '#16181A' } as const;
+export const splashColors = { light: '#F6F1E7', dark: '#100D08' } as const;
 
 // versionCode/versionName vêm do CI (github.run_number e tag); localmente caem em 1 / 0.0.0.
 const versionCode = Number(process.env.NOCAO_VERSION_CODE ?? 1);
@@ -19,7 +19,7 @@ const config: ExpoConfig = {
     package: 'br.nocao.app',
     versionCode,
     adaptiveIcon: {
-      backgroundColor: splashColors.light,
+      backgroundColor: splashColors.dark,
       backgroundImage: './assets/android-icon-background.png',
       foregroundImage: './assets/android-icon-foreground.png',
       monochromeImage: './assets/android-icon-monochrome.png',

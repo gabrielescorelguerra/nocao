@@ -2,35 +2,27 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { border, font, maxColumn, radius, screenMargin, size, space, ThemeProvider, touch, useTheme } from '@/theme';
+import { Avatar } from '@/components/Avatar';
+import { Segmentos } from '@/components/Segmentos';
 import { Texto } from '@/components/Texto';
 import { Voltar } from '@/components/Voltar';
-import { Avatar } from '@/components/Avatar';
-import { Quantidade } from '@/components/Quantidade';
-import { games } from '@/games/registry';
+import { diaDe, resumo } from '@/engine/diario';
+import { nocao } from '@/engine/feedback';
 import { AVATARS, MAX_NAME, normalizeName, THEME_MODES, type ThemeMode } from '@/engine/profile';
-import { gameStats } from '@/engine/stats';
-import { profileStore, progressStore, useProfile, useProgressVersion } from '@/engine/store';
-import { formatPercent } from '@/units/format';
+import { profileStore, useDiario, useProfile } from '@/engine/store';
+import { mesCurto } from '@/units/datas';
+import { formatNumber } from '@/units/format';
 
 const modeLabel: Record<ThemeMode, string> = { sistema: 'Sistema', claro: 'Claro', escuro: 'Escuro' };
+const entradas = [{ id: 'regua', nome: 'Régua' }, { id: 'teclado', nome: 'Teclado' }] as const;
 
-function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Campo({ titulo, nota, children }: { titulo: string; nota?: string; children: React.ReactNode }) {
   return (
-    <View style={{ gap: space.s3 }}>
-      <Texto variant="rotulo" muted style={{ paddingBottom: space.s2, borderBottomWidth: border.ink, borderColor: useTheme().ink }}>{titulo}</Texto>
+    <View style={{ gap: space.s2 }}>
+      <Texto variant="rotulo" muted>{titulo}</Texto>
       {children}
+      {nota ? <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>{nota}</Texto> : null}
     </View>
-  );
-}
-
-function Opcao({ rotulo, ativo, onPress }: { rotulo: string; ativo: boolean; onPress: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ selected: ativo }} accessibilityLabel={rotulo} onPress={onPress}
-      style={{ flex: 1, minHeight: touch.min, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: border.ink,
-        borderColor: ativo ? t.ink : t.rule, backgroundColor: ativo ? t.ink : 'transparent' }}>
-      <Text style={{ fontFamily: font.sansBold, fontSize: size.s16, color: ativo ? t.paper : t.ink }}>{rotulo}</Text>
-    </Pressable>
   );
 }
 
@@ -38,72 +30,64 @@ function Tela() {
   const t = useTheme();
   const profile = useProfile();
   const store = profileStore();
+  const diario = useDiario();
   const [name, setName] = useState(profile.name);
-  useProgressVersion();
+  const [foco, setFoco] = useState(false);
+  const rodadas = Object.values(diario.dias()).reduce((a, n) => a + n, 0);
+  const r = resumo(diario.registros());
+  const tema = t.scheme === 'dark' ? 'escuro' : 'claro';
+  const numeros = [['Dias', formatNumber(Object.keys(diario.dias()).length, 0)], ['Rodadas', formatNumber(rodadas, 0)], ['Erro médio', r ? nocao(r.erro) : '–']];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.paper }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: maxColumn, alignSelf: 'center', padding: screenMargin, paddingBottom: space.s12, gap: space.s6 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: maxColumn, alignSelf: 'center', paddingHorizontal: screenMargin, paddingTop: space.s2, paddingBottom: space.s12, gap: space.s6 }}>
         <Voltar />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s4 }}>
           <Avatar id={profile.avatar} size={64} />
-          <View style={{ flex: 1 }}>
-            <Texto variant="rotulo" muted>Perfil</Texto>
-            <Texto variant="display" numberOfLines={2}>{profile.name || 'Sem nome'}</Texto>
+          <View style={{ flex: 1, gap: space.s1 }}>
+            <Texto variant="titulo" accessibilityRole="header" numberOfLines={2}>{profile.name || 'Sem nome'}</Texto>
+            <Texto variant="rotulo" muted>{`Desde ${mesCurto(diaDe(profile.since))}`}</Texto>
           </View>
         </View>
 
-        <Secao titulo="Nome">
-          <TextInput value={name} onChangeText={(v) => { setName(v.slice(0, MAX_NAME)); store.set({ name: v }); }}
-            onEndEditing={() => setName(normalizeName(name))}
-            placeholder="Como quer ser chamado" placeholderTextColor={t.inkMuted} maxLength={MAX_NAME} autoCapitalize="words" autoCorrect={false}
-            accessibilityLabel="Nome"
-            style={{ minHeight: touch.min, paddingHorizontal: space.s3, borderWidth: border.ink, borderColor: t.ink, borderRadius: radius.sm, backgroundColor: t.paperRaised, color: t.ink, fontFamily: font.sans, fontSize: size.s16 }} />
-        </Secao>
+        <View style={{ flexDirection: 'row', gap: space.s3, paddingVertical: space.s3, borderTopWidth: 2, borderBottomWidth: border.hairline, borderTopColor: t.ink, borderBottomColor: t.rule }}>
+          {numeros.map(([a, b]) => (
+            <View key={a} accessible style={{ flex: 1 }}>
+              <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>{a}</Texto>
+              <Text style={{ fontFamily: font.monoBold, fontSize: size.s20, color: t.ink, fontVariant: ['tabular-nums'] }}>{b}</Text>
+            </View>
+          ))}
+        </View>
 
-        <Secao titulo="Avatar">
-          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s2 }}>
+        <Campo titulo="Tema" nota={profile.themeMode === 'sistema' ? `Agora: ${tema}, como o aparelho.` : undefined}>
+          <Segmentos barra rotulo="Tema" opcoes={THEME_MODES.map((id) => ({ id, nome: modeLabel[id] }))} valor={profile.themeMode} onChange={(themeMode) => store.set({ themeMode })} />
+        </Campo>
+
+        <Campo titulo="Responder com" nota="Vale para os níveis 4 e 5. Dá para trocar durante a rodada.">
+          <Segmentos barra rotulo="Responder com" opcoes={entradas} valor={profile.entrada} onChange={(entrada) => store.set({ entrada })} />
+        </Campo>
+
+        <Campo titulo="Avatar">
+          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s1, marginLeft: -space.s1 }}>
             {AVATARS.map((a, i) => {
               const ativo = a === profile.avatar;
               return (
                 <Pressable key={a} accessibilityRole="radio" accessibilityState={{ selected: ativo }} accessibilityLabel={`Avatar ${i + 1}`} onPress={() => store.set({ avatar: a })}
-                  style={{ width: touch.key + space.s2, height: touch.key + space.s2, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 2, borderColor: ativo ? t.ink : 'transparent' }}>
+                  style={{ padding: space.s1, borderRadius: radius.sm, borderWidth: 2, borderColor: ativo ? t.summit : 'transparent' }}>
                   <Avatar id={a} size={touch.min} />
                 </Pressable>
               );
             })}
           </View>
-        </Secao>
+        </Campo>
 
-        <Secao titulo="Tema">
-          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.s2 }}>
-            {THEME_MODES.map((m) => <Opcao key={m} rotulo={modeLabel[m]} ativo={m === profile.themeMode} onPress={() => store.set({ themeMode: m })} />)}
-          </View>
-          <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>Sistema segue o tema do aparelho.</Texto>
-        </Secao>
-
-        <Secao titulo="Resultados">
-          <View style={{ borderTopWidth: border.ink, borderColor: t.ink }}>
-            {games.map((g) => {
-              const s = gameStats(progressStore().get(g.id));
-              return (
-                <View key={g.id} accessible style={{ minHeight: touch.min + space.s4, paddingVertical: space.s3, gap: space.s1, borderBottomWidth: border.hairline, borderColor: t.rule }}>
-                  <Texto variant="pergunta">{g.nome}</Texto>
-                  {s.sessions === 0 ? <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>Ainda não jogado.</Texto> : (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.s4 }}>
-                      <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.ink }}>{`${s.sessions} ${s.sessions === 1 ? 'sessão' : 'sessões'}`}</Text>
-                      <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.inkMuted }}>{'Melhor '}<Quantidade value={s.best} unit="pts" step="s14" decimals={0} color={t.inkMuted} /></Text>
-                      {s.recentMeanError != null ? <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.inkMuted }}>{`Erro médio ${formatPercent(s.recentMeanError)}`}</Text> : null}
-                      <Text style={{ fontFamily: font.mono, fontSize: size.s14, color: t.inkMuted }}>{`Nível ${s.unlocked} de ${g.levels.length}`}</Text>
-                    </View>
-                  )}
-                </View>
-              );
-            })}
-          </View>
-          <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>Melhor = maior pontuação de uma sessão (máx. 1.000). Erro médio das últimas 5 sessões.</Texto>
-        </Secao>
-        <Texto variant="corpo" muted style={{ fontSize: size.s14 }}>Tudo fica só neste aparelho.</Texto>
+        <Campo titulo="Nome" nota="Tudo fica só neste aparelho.">
+          <TextInput value={name} onChangeText={(v) => { setName(v.slice(0, MAX_NAME)); store.set({ name: v }); }}
+            onFocus={() => setFoco(true)} onBlur={() => { setFoco(false); setName(normalizeName(name)); }}
+            placeholder="Como quer ser chamado" placeholderTextColor={t.inkMuted} maxLength={MAX_NAME} autoCapitalize="words" autoCorrect={false}
+            accessibilityLabel="Nome" selectionColor={t.summit}
+            style={{ minHeight: touch.min, borderBottomWidth: 2, borderColor: foco ? t.summit : t.rule, color: t.ink, fontFamily: font.sans, fontSize: size.s16 }} />
+        </Campo>
       </ScrollView>
     </SafeAreaView>
   );

@@ -11,6 +11,7 @@ export const preco: GameDefinition<PrecoRound> = {
   generateRounds,
   contextNote,
   roundLabel,
+  ancora: roundLabel,
   biasInsight,
   Stage,
 };

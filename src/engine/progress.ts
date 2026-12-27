@@ -13,7 +13,7 @@ export type GameProgress = {
 
 export const emptyProgress = (): GameProgress => ({ unlocked: 1, best: {}, due: [], history: [] });
 const MAX_HISTORY = 50;
-const MAX_DUE = 30;
+export const MAX_DUE = 30;
 
 /** Aplica o resultado de uma sessão ao progresso (função pura). */
 export function recordSession(p: GameProgress, level: number, levelCount: number, sum: Summary, played: readonly string[], now: number): GameProgress {

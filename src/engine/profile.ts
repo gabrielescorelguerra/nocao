@@ -7,9 +7,11 @@ export type ThemeMode = 'sistema' | 'claro' | 'escuro';
 export const THEME_MODES: readonly ThemeMode[] = ['sistema', 'claro', 'escuro'];
 export const MAX_NAME = 20;
 
-export type Profile = { name: string; avatar: AvatarId; themeMode: ThemeMode; since: number };
+/** Como responder nos níveis numéricos: régua com − e + (padrão) ou teclado. */
+export type EntryMode = 'regua' | 'teclado';
+export type Profile = { name: string; avatar: AvatarId; themeMode: ThemeMode; since: number; entrada: EntryMode };
 
-export const defaultProfile = (now = Date.now()): Profile => ({ name: '', avatar: 'distancias', themeMode: 'sistema', since: now });
+export const defaultProfile = (now = Date.now()): Profile => ({ name: '', avatar: 'distancias', themeMode: 'sistema', since: now, entrada: 'regua' });
 
 /** Tira espaços sobrando e limita o tamanho. */
 export const normalizeName = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
@@ -24,6 +26,7 @@ export function sanitize(raw: unknown, now = Date.now()): Profile {
     avatar: AVATARS.includes(r.avatar as AvatarId) ? (r.avatar as AvatarId) : d.avatar,
     themeMode: THEME_MODES.includes(r.themeMode as ThemeMode) ? (r.themeMode as ThemeMode) : d.themeMode,
     since: typeof r.since === 'number' ? r.since : d.since,
+    entrada: r.entrada === 'teclado' ? 'teclado' : 'regua',
   };
 }
 

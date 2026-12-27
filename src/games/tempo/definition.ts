@@ -11,6 +11,7 @@ export const tempo: GameDefinition<TempoRound> = {
   generateRounds,
   contextNote,
   roundLabel,
+  ancora: roundLabel,
   biasInsight,
   Stage,
 };

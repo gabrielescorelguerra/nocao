@@ -11,7 +11,7 @@ test('dados: ids únicos, preços dentro da régua, ≥ 10 itens por categoria',
   items.forEach((i) => { expect(i.brl).toBeGreaterThanOrEqual(5); expect(i.brl).toBeLessThanOrEqual(1_000_000); });
   for (const c of ['dia', 'contas', 'grandes']) expect(items.filter((i) => i.cat === c).length).toBeGreaterThanOrEqual(10);
 });
-test('rótulos de régua em reais', () => expect([1, 100, 10_000, 1_000_000].map(formatMoneyTick).map((s) => s.replace(/ /g, ' '))).toEqual(['R$ 1', 'R$ 100', 'R$ 10 mil', 'R$ 1 mi']));
+test('rótulos de régua em reais', () => expect([1, 100, 10_000, 1_000_000].map(formatMoneyTick).map((s) => s.replace(/ /g, ' '))).toEqual(['R$ 1', 'R$ 100', 'R$ 10 mil', 'R$ 1 mi']));
 
 describe.each(cats.flatMap((c) => [1, 2, 3, 4, 5].map((l) => [c, l] as const)))('categoria %s, nível %i', (cat, level) => {
   test('10 rodadas distintas da categoria; alternativas só em 1 e 2', () => {

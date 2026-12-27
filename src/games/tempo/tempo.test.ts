@@ -12,7 +12,7 @@ test('dados: ids únicos, âncora de 50 min, tudo dentro da régua', () => {
 test('formatação de minutos', () => {
   expect(formatUnit(135, 'min')).toContain('2');
   expect(formatUnit(135, 'min')).toContain('15');
-  expect(formatUnit(45, 'min')).toBe('45 min');
+  expect(formatUnit(45, 'min')).toBe('45 min');
   expect([1, 60, 1440, 10_080, 525_600].map(formatMinuteTick)).toEqual(['1 min', '1 h', '1 d', '7 d', '365 d']);
 });
 describe.each([1, 2, 3, 4, 5])('nível %i', (level) => {

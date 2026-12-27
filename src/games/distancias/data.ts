@@ -27,4 +27,5 @@ export const anchor = (() => {
   return { pair, label: 'Curitiba → São Paulo', km: pair.distanceKm };
 })();
 
-export const label = (c: City) => `${c.nome} ${c.uf}`;
+/** Nome e UF juntos: a linha quebra na seta, não no meio da cidade (salvo nomes longos, que não caberiam). */
+export const label = (c: City) => `${c.nome.length <= 16 ? c.nome.replace(/ /g, '\u00a0') : c.nome}\u00a0${c.uf}`;

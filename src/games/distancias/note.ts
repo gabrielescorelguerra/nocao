@@ -16,7 +16,7 @@ export function contextNote(round: DistRound): string {
   notes.push(`Em linha reta: ${formatQuantity(pair.straightKm, 'km', 0)}. A estrada é ${formatNumber(winding, 1)}× mais longa.`);
 
   const hours = Math.max(1, Math.round(pair.durationMin / 60));
-  notes.push(`De carro, cerca de ${hours} h.`);
+  notes.push(`De carro, cerca de ${hours} h.`);
 
   return notes[hash(round.id) % notes.length];
 }

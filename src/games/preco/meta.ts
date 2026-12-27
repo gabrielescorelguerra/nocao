@@ -18,7 +18,7 @@ export const precoMeta: GameMeta = {
     { n: 1, nome: 'Com referência', answer: { kind: 'choices', spread: 'wide' } },
     { n: 2, nome: 'Sem referência', answer: { kind: 'choices', spread: 'close' } },
     { n: 3, nome: 'Régua', answer: { kind: 'instrument', instrument: 'regua', scale: PRECO_SCALE, ticks: [1, 100, 10_000, 1_000_000] } },
-    { n: 4, nome: 'Com o tipo', answer: { kind: 'keypad' } },
-    { n: 5, nome: 'Só o nome', answer: { kind: 'keypad' } },
+    { n: 4, nome: 'Com o tipo', answer: { kind: 'keypad', scale: PRECO_SCALE, ticks: [1, 100, 10_000, 1_000_000] } },
+    { n: 5, nome: 'Só o nome', answer: { kind: 'keypad', scale: PRECO_SCALE, ticks: [1, 100, 10_000, 1_000_000] } },
   ],
 };

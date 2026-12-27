@@ -1,6 +1,6 @@
 # Noção
 
-Coleção de jogos de estimativa. Primeiro jogo: Distâncias do Brasil.
+Jogos de estimativa: distâncias, áreas, contagens, durações e preços. O design está em `DESIGN.md`.
 
 ## Desenvolvimento
 
@@ -55,4 +55,4 @@ npm run data:routes    # pairs.json: ~600 pares com rota por estrada (OSRM)
 
 ## Ícone
 
-Os ícones (`assets/icon.png`, `android-icon-*.png`, `splash-icon.png`, `favicon.png`) saem de `scripts/build-icons.ts` com as cores do tema: `npm run icons`. Desenho: placa de indicação verde com seta e régua com marcador `mark`, sobre papel com grade técnica. A splash usa a cor `paper` nos dois temas.
+Os ícones (`assets/icon.png`, `android-icon-*.png`, `splash-icon.png`, `favicon.png`) saem de `scripts/build-icons.ts` com as cores do tema: `npm run icons`. Desenho: curvas de nível em âmbar em volta de um cume aceso, com a mesma curva do app (`src/components/blob.ts`), sobre o `paper` escuro. A splash usa a cor `paper` de cada tema.

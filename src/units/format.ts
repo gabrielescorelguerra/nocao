@@ -1,7 +1,7 @@
 export type Unit = 'km' | 'm' | 'm²' | 'L' | 'ml' | 'kg' | 'g' | 'min' | 'h' | 'km/l' | 'km/h' | 'pts' | 'un' | 'R$';
 
-/** Espaço fino entre número e unidade (U+202F, estreito e sem quebra). */
-export const THIN_SPACE = ' ';
+/** Espaço sem quebra entre número e unidade. (O fino, U+202F, falta na Plus Jakarta e sumia ao lado do número.) */
+export const NBSP = '\u00a0';
 
 /** 1284 -> "1.284", 2.5 -> "2,5". Casas decimais só quando existirem (até `maxDecimals`). */
 export function formatNumber(value: number, maxDecimals = 1): string {
@@ -23,11 +23,11 @@ export function formatMoneyNumber(value: number): string {
   return `${formatNumber(Number(int), 0)},${dec}`;
 }
 /** "R$ 4,50": o símbolo vem antes do número. */
-export const formatBRL = (value: number) => `R$${THIN_SPACE}${formatMoneyNumber(value)}`;
+export const formatBRL = (value: number) => `R$${NBSP}${formatMoneyNumber(value)}`;
 
 export function formatQuantity(value: number, unit: Unit, maxDecimals = 1): string {
   if (unit === 'R$') return formatBRL(value);
-  return `${formatNumber(value, maxDecimals)}${THIN_SPACE}${unit}`;
+  return `${formatNumber(value, maxDecimals)}${NBSP}${unit}`;
 }
 
 /** 0.17 -> "17%" */
@@ -44,12 +44,13 @@ export const UNIT_DECIMALS: Record<Unit, number> = {
 export const formatUnit = (value: number, unit: Unit) =>
   unit === 'min' && Math.round(value) >= 60 ? formatDuration(value) : formatQuantity(value, unit, UNIT_DECIMALS[unit]);
 
-/** 860 min -> "14 h 20 min"; abaixo de 1 h só minutos. */
+/** 860 min -> "14 h 20 min"; abaixo de 1 h só minutos; a partir de 2 dias, em dias. */
 export function formatDuration(totalMin: number): string {
   const m = Math.round(totalMin);
-  if (m < 60) return `${m}${THIN_SPACE}min`;
+  if (m < 60) return `${m}${NBSP}min`;
+  if (m >= 2880) return `${formatNumber(m / 1440, 1)}${NBSP}dias`;
   const h = Math.floor(m / 60), r = m % 60;
-  return r ? `${formatNumber(h, 0)}${THIN_SPACE}h ${r}${THIN_SPACE}min` : `${formatNumber(h, 0)}${THIN_SPACE}h`;
+  return r ? `${formatNumber(h, 0)}${NBSP}h ${r}${NBSP}min` : `${formatNumber(h, 0)}${NBSP}h`;
 }
 
 /** Rótulo curto de graduação de régua em minutos: 1 min, 10 min, 1 h, 10 h, 7 d. */
@@ -61,7 +62,7 @@ export function formatMinuteTick(m: number): string {
 
 /** Rótulo curto de graduação de régua em reais: R$ 1, R$ 100, R$ 10 mil, R$ 1 mi. */
 export function formatMoneyTick(v: number): string {
-  if (v >= 1_000_000) return `R$${THIN_SPACE}${formatNumber(v / 1_000_000, 0)} mi`;
-  if (v >= 1000) return `R$${THIN_SPACE}${formatNumber(v / 1000, 0)} mil`;
-  return `R$${THIN_SPACE}${formatNumber(v, 0)}`;
+  if (v >= 1_000_000) return `R$${NBSP}${formatNumber(v / 1_000_000, 0)} mi`;
+  if (v >= 1000) return `R$${NBSP}${formatNumber(v / 1000, 0)} mil`;
+  return `R$${NBSP}${formatNumber(v, 0)}`;
 }

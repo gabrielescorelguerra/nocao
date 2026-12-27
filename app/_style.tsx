@@ -5,14 +5,11 @@ import { accents, base, border, screenMargin, space, ThemeProvider, useColumnWid
 import { Texto } from '@/components/Texto';
 import { Quantidade } from '@/components/Quantidade';
 import { Botao } from '@/components/Botao';
-import { Ficha } from '@/components/Ficha';
 import { Teclado } from '@/components/Teclado';
-import { Contador } from '@/components/Contador';
-import { ReguaDeErro } from '@/components/ReguaDeErro';
 import { Nota } from '@/components/Nota';
-import { errorCota } from '@/engine/feedback';
-import { Marco } from '@/components/Marco';
-import { Regua } from '@/instruments/Regua';
+import { Entrada } from '@/components/Entrada';
+import { MapaNuvem, MapaResposta } from '@/components/MapaDeErro';
+import { posicao } from '@/engine/mapa';
 import { Mostrador } from '@/instruments/Mostrador';
 import { Proveta } from '@/instruments/Proveta';
 import { Balanca } from '@/instruments/Balanca';
@@ -59,14 +56,14 @@ function Inner({ acc, setAcc, esc, setEsc, w }: { acc: AccentId; setAcc: (a: Acc
     <SafeAreaView style={{ flex: 1, backgroundColor: t.paper }}>
       <ScrollView contentContainerStyle={{ padding: screenMargin, gap: space.s6, paddingBottom: space.s12 }}>
         <Texto variant="titulo">Style tile</Texto>
-        <Texto variant="corpo" muted>Bancada de Instrumentos. Toque para trocar tema e ficha.</Texto>
+        <Texto variant="corpo" muted>Curvas de nível. Toque para trocar tema e jogo.</Texto>
         <View style={{ flexDirection: 'row', gap: space.s2 }}>
-          <View style={{ flex: 1 }}><Botao rotulo={esc === 'light' ? 'Tema escuro' : 'Tema claro'} variante="contorno" onPress={() => setEsc(esc === 'light' ? 'dark' : 'light')} /></View>
+          <View style={{ flex: 1 }}><Botao rotulo={esc === 'light' ? 'Tema escuro' : 'Tema claro'} variante="tonal" onPress={() => setEsc(esc === 'light' ? 'dark' : 'light')} /></View>
         </View>
 
         <Secao n="01" titulo="Cores base">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s2 }}>
-            {(['paper', 'paperRaised', 'ink', 'inkMuted', 'rule', 'mark'] as const).map((k) => <Sw key={k} cor={base[esc][k]} nome={k} />)}
+            {(['paper', 'paperRaised', 'ink', 'inkMuted', 'rule', 'tonal', 'mark', 'summit', 'action'] as const).map((k) => <Sw key={k} cor={base[esc][k]} nome={k} />)}
           </View>
         </Secao>
 
@@ -75,13 +72,13 @@ function Inner({ acc, setAcc, esc, setEsc, w }: { acc: AccentId; setAcc: (a: Acc
             {ids.map((k) => <Sw key={k} cor={accents[k].light} nome={k} />)}
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s2 }}>
-            {ids.map((k) => <View key={k}><Botao rotulo={nomes[k]} variante="contorno" selecionado={k === acc} onPress={() => setAcc(k)} /></View>)}
+            {ids.map((k) => <View key={k}><Botao rotulo={nomes[k]} variante="tonal" onPress={() => setAcc(k)} /></View>)}
           </View>
         </Secao>
 
         <Secao n="03" titulo="Tipos">
-          <Texto variant="titulo">Overpass 800, 28 sp</Texto>
-          <Texto variant="corpo">Overpass 600, 16 sp: rótulos e nomes.</Texto>
+          <Texto variant="titulo">Plus Jakarta Sans 800</Texto>
+          <Texto variant="corpo">Plus Jakarta Sans 600: texto. Números em JetBrains Mono.</Texto>
           <Quantidade value={1284} unit="km" step="s28" />
           <Quantidade value={2.5} unit="L" step="s20" />
           <Quantidade value={12.5} unit="km/l" step="s16" />
@@ -91,18 +88,19 @@ function Inner({ acc, setAcc, esc, setEsc, w }: { acc: AccentId; setAcc: (a: Acc
         <Secao n="04" titulo="Botões e alternativas">
           <Botao rotulo="Responder" />
           <Botao rotulo="Chapecó SC" placa />
-          <Botao rotulo="Próxima" variante="contorno" />
+          <Botao rotulo="Próxima" variante="tonal" />
           <View style={{ flexDirection: 'row', gap: space.s6, alignItems: 'center' }}>
             <Icon size={24} color={t.ink} /><Seta size={24} color={t.ink} /><Fechar size={24} color={t.ink} />
           </View>
         </Secao>
 
-        <Secao n="05" titulo="Ficha">
-          <Ficha id={acc} nome={nomes[acc]} nivel={3} niveis={5} rodada={7} rodadas={10} />
+        <Secao n="05" titulo="Mapa de erro">
+          <MapaResposta width={w} height={300} guess={640} real={261} unit="m²" seed="tile" step={4} instant />
+          <MapaResposta width={w} height={300} guess={280} real={261} antes={640} unit="m²" seed="tile" step={4} instant />
+          <MapaNuvem width={w} height={260} vies={-0.22} rotulo="Nuvem" pontos={[60, 72, 80, 95, 104, 130].map((v, i) => ({ ...posicao(v, 100, `t${i}`), cor: t.accentLine }))} />
         </Secao>
 
         <Secao n="06" titulo="Instrumentos">
-          <Regua width={w} scale={{ min: 10, max: 5000, kind: 'log' }} ticks={[10, 100, 1000, 5000]} value={1072} real={1284} />
           <View style={{ alignItems: 'center' }}>
             <Mostrador diameter={Math.min(w, 260)} scale={{ min: 0, max: 200, kind: 'linear' }} ticks={[0, 40, 80, 120, 160, 200]} value={110} />
           </View>
@@ -113,20 +111,12 @@ function Inner({ acc, setAcc, esc, setEsc, w }: { acc: AccentId; setAcc: (a: Acc
           <Planta cols={Math.floor(w / 24)} rows={7} w={6} h={3} />
         </Secao>
 
-        <Secao n="07" titulo="Teclado numérico">
-          <Teclado unidade="km" />
+        <Secao n="07" titulo="Entrada por régua">
+          <Entrada width={w} unit="min" scale={{ min: 1, max: 525_600, kind: 'log' }} ticks={[1, 60, 1440, 10_080, 525_600]} modo="regua" onModo={() => {}} onAnswer={() => {}} />
         </Secao>
 
-        <Secao n="08" titulo="Contador de revelação">
-          <Contador value={1284} unit="km" />
-        </Secao>
-
-        <Secao n="09" titulo="Régua de erro">
-          <ReguaDeErro palpite={1072} real={1284} cota={errorCota(1072, 1284, 'km')} width={w} />
-        </Secao>
-
-        <Secao n="10" titulo="Marco">
-          <Marco rotulo="Total da sessão"><Quantidade value={780} unit="pts" step="s40" decimals={0} /></Marco>
+        <Secao n="08" titulo="Teclado numérico">
+          <Teclado />
         </Secao>
       </ScrollView>
     </SafeAreaView>

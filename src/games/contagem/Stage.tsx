@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Rect } from 'react-native-svg';
-import { space, useCompact, useTheme } from '@/theme';
+import { radius, space, useCompact, useTheme } from '@/theme';
 import { Texto } from '@/components/Texto';
 import { layoutScene } from './scene';
 import type { ContagemRound } from './rounds';
@@ -18,7 +18,8 @@ export function Stage({ round, level }: { round: ContagemRound; level: number; r
   return (
     <View style={{ flex: 1, gap: space.s3, minHeight: compact ? 220 : 280 }}>
       <Texto variant="rotulo" muted>{level === 1 ? 'Quantos pontos? · Fileiras de 10' : round.kind === 'multidao' ? 'Quantas pessoas?' : 'Quantos pontos?'}</Texto>
-      <View style={{ flex: 1 }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {/* A janela do estímulo: uma folha sobre o fundo. */}
+      <View style={{ flex: 1, backgroundColor: t.paperRaised, borderRadius: radius.sm, overflow: 'hidden' }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {scene ? (
           <Svg width={box.w} height={box.h} accessibilityLabel="Cena a contar">
             {round.kind !== 'multidao' ? scene.marks.map((m, i) => <Circle key={i} cx={m.x} cy={m.y} r={scene.size / 2} fill={t.accentLine} />) : null}

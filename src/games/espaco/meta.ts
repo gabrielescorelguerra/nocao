@@ -12,7 +12,7 @@ export const espacoMeta: GameMeta = {
     { n: 1, nome: 'Com referência', answer: { kind: 'choices', spread: 'wide' } },
     { n: 2, nome: 'Sem referência', answer: { kind: 'choices', spread: 'close' } },
     { n: 3, nome: 'Régua', answer: { kind: 'instrument', instrument: 'regua', scale: ESPACO_SCALE, ticks: [10, 1000, 100_000, 10_000_000] } },
-    { n: 4, nome: 'Só as medidas', answer: { kind: 'keypad' } },
-    { n: 5, nome: 'Só o nome', answer: { kind: 'keypad' } },
+    { n: 4, nome: 'Só as medidas', answer: { kind: 'keypad', scale: ESPACO_SCALE, ticks: [10, 1000, 100_000, 10_000_000] } },
+    { n: 5, nome: 'Só o nome', answer: { kind: 'keypad', scale: ESPACO_SCALE, ticks: [10, 1000, 100_000, 10_000_000] } },
   ],
 };

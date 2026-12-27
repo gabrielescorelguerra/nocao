@@ -12,17 +12,18 @@ export const maxColumn = 560;
 // EXPO_PUBLIC_FONT_SCALE só existe para simular "fonte do sistema aumentada" no build web de teste (padrão 1).
 const FS = Number(process.env.EXPO_PUBLIC_FONT_SCALE ?? 1) || 1;
 const sp = (n: number) => Math.round(n * FS);
-export const size = { s12: sp(12), s14: sp(14), s16: sp(16), s20: sp(20), s28: sp(28), s40: sp(40), s64: sp(64) } as const;
+export const size = { s12: sp(12), s14: sp(14), s16: sp(16), s20: sp(20), s28: sp(28), s40: sp(40), s52: sp(52), s64: sp(64) } as const;
 
 /** Texto dentro de SVG (rótulos de mapa, graduações): em dp fixos, o SVG não acompanha a fonte do sistema. */
 export const svgFont = 12;
 
-// Só dois pesos no app inteiro: 600 e 800.
+// Pesos: 600 e 800 no texto; 600 e 700 nos números.
+// Plus Jakarta Sans (geg-design) no texto e JetBrains Mono nos números e cotas.
 export const font = {
-  sans: 'Overpass_600SemiBold',
-  sansBold: 'Overpass_800ExtraBold',
-  mono: 'OverpassMono_600SemiBold',
-  serifItalic: 'SourceSerif4_600SemiBold_Italic',
+  sans: 'PlusJakartaSans_600SemiBold',
+  sansBold: 'PlusJakartaSans_800ExtraBold',
+  mono: 'JetBrainsMono_600SemiBold',
+  monoBold: 'JetBrainsMono_700Bold',
 } as const;
 
 export const motion = {

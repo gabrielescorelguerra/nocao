@@ -1,4 +1,4 @@
-import { accents, base } from './colors';
+import { accents, base, curvas } from './colors';
 
 function lum(hex: string) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -16,6 +16,12 @@ describe('contraste AA', () => {
       expect(ratio(t.ink, t.paper)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(t.inkMuted, t.paper)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(t.inkMuted, t.paperRaised)).toBeGreaterThanOrEqual(4.5);
+    });
+    test(`${s}: cume, ação e rótulos dos anéis legíveis`, () => {
+      expect(ratio(t.summit, t.paper)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(t.onAction, t.action)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(t.positive, t.paper)).toBeGreaterThanOrEqual(4.5);
+      for (const c of curvas[s].rotulos) expect(ratio(c, t.paper)).toBeGreaterThanOrEqual(4.5);
     });
     test(`${s}: mark distinguível (no claro, contorno ink; no escuro, sobre paper)`, () => {
       expect(ratio(t.mark, s === 'light' ? t.ink : t.paper)).toBeGreaterThanOrEqual(3);

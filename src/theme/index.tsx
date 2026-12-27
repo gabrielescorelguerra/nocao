@@ -1,11 +1,11 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useColorScheme, useWindowDimensions } from 'react-native';
-import { accents, base, type AccentId, type BaseColors } from './colors';
+import { accents, base, curvas, type AccentId, type BaseColors } from './colors';
 import { useProfile } from '@/engine/store';
 import { maxColumn } from './tokens';
 
 export * from './tokens';
-export { accents, base } from './colors';
+export { accents, base, curvas } from './colors';
 export type { AccentId } from './colors';
 
 export type Theme = BaseColors & {
@@ -14,6 +14,8 @@ export type Theme = BaseColors & {
   accent: string;
   /** Acento para traço/texto sobre `paper` (no escuro é mais claro). */
   accentLine: string;
+  /** Cores das curvas de nível (mapa de erro e textura). */
+  curvas: { aneis: readonly string[]; rotulos: readonly string[]; textura: string; dias: readonly string[] };
 };
 
 export function makeTheme(scheme: 'light' | 'dark', accent: AccentId): Theme {
@@ -22,6 +24,7 @@ export function makeTheme(scheme: 'light' | 'dark', accent: AccentId): Theme {
     scheme,
     accent: accents[accent].light,
     accentLine: accents[accent][scheme],
+    curvas: curvas[scheme],
   };
 }
 

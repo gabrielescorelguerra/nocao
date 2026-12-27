@@ -10,10 +10,10 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [ok, err] = useFonts({
-    Overpass_600SemiBold: require('../assets/fonts/Overpass_600SemiBold.ttf'),
-    Overpass_800ExtraBold: require('../assets/fonts/Overpass_800ExtraBold.ttf'),
-    OverpassMono_600SemiBold: require('../assets/fonts/OverpassMono_600SemiBold.ttf'),
-    SourceSerif4_600SemiBold_Italic: require('../assets/fonts/SourceSerif4_600SemiBold_Italic.ttf'),
+    PlusJakartaSans_600SemiBold: require('../assets/fonts/PlusJakartaSans_600SemiBold.ttf'),
+    PlusJakartaSans_800ExtraBold: require('../assets/fonts/PlusJakartaSans_800ExtraBold.ttf'),
+    JetBrainsMono_600SemiBold: require('../assets/fonts/JetBrainsMono_600SemiBold.ttf'),
+    JetBrainsMono_700Bold: require('../assets/fonts/JetBrainsMono_700Bold.ttf'),
   });
   const dark = useScheme() === 'dark';
   useEffect(() => { if (ok || err) SplashScreen.hideAsync().catch(() => {}); }, [ok, err]);

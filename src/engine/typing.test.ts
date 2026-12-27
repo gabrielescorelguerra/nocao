@@ -12,5 +12,9 @@ test('teclas: dígitos, vírgula única, apagar, limite e zero à esquerda', () 
   expect(t).toBe('51,2');
   expect(typeKey(t, '<')).toBe('51,');
   expect(typeKey('', ',')).toBe('');
-  expect(typeKey('123456', '7')).toBe('123456');
+  expect(typeKey('123456789', '7')).toBe('123456789');
+  expect(typeKey('12', '000')).toBe('12000');
+  expect(typeKey('1234567', '000')).toBe('1234567');
+  expect(typeKey('', '000')).toBe('');
+  expect(typeKey('4,50', '1')).toBe('4,50');
 });

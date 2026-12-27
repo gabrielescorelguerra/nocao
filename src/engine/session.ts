@@ -1,6 +1,6 @@
-import { relativeError, scoreChoice, scoreNumeric, signedLog, UNLOCK_MEAN_ERROR } from './scoring';
+import { meanBias, roundError, scoreChoice, scoreNumeric, signedLog, UNLOCK_MEAN_ERROR } from './scoring';
 
-export type RoundBase = { id: string; answer: number };
+export type RoundBase = { id: string; answer: number; /** Sessões mistas (treino do dia): a nota de cada rodada segue o nível dela. */ mode?: 'choice' | 'numeric' };
 export type Answer = { roundId: string; guess: number; real: number; score: number; relError: number; signedLog: number };
 
 export type Session<R extends RoundBase> = {
@@ -19,8 +19,8 @@ export function startSession<R extends RoundBase>(rounds: readonly R[], mode: 'c
 export function answer<R extends RoundBase>(s: Session<R>, guess: number): Session<R> {
   if (s.phase !== 'asking') return s;
   const r = s.rounds[s.index];
-  const score = s.mode === 'choice' ? scoreChoice(guess, r.answer) : scoreNumeric(guess, r.answer);
-  const a: Answer = { roundId: r.id, guess, real: r.answer, score, relError: relativeError(guess, r.answer), signedLog: signedLog(guess, r.answer) };
+  const score = (r.mode ?? s.mode) === 'choice' ? scoreChoice(guess, r.answer) : scoreNumeric(guess, r.answer);
+  const a: Answer = { roundId: r.id, guess, real: r.answer, score, relError: roundError(guess, r.answer), signedLog: signedLog(guess, r.answer) };
   return { ...s, answers: [...s.answers, a], phase: 'revealed' };
 }
 
@@ -46,7 +46,7 @@ export function summarize(answers: readonly Answer[], worstCount = 3): Summary {
   return {
     total: answers.reduce((t, a) => t + a.score, 0),
     meanError,
-    biasFactor: Math.exp(answers.reduce((t, a) => t + a.signedLog, 0) / n),
+    biasFactor: Math.exp(meanBias(answers.map((a) => a.signedLog))),
     worst,
     unlocked: answers.length > 0 && meanError <= UNLOCK_MEAN_ERROR,
   };

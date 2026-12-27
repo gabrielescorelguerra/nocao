@@ -7,8 +7,8 @@ describe('perfil', () => {
     expect(normalizeName('x'.repeat(50))).toHaveLength(MAX_NAME);
   });
   it('descarta valores inválidos do disco', () => {
-    const p = sanitize({ name: 5, avatar: 'zzz', themeMode: 'roxo', since: 'x' }, 1);
-    expect(p).toEqual({ name: '', avatar: 'distancias', themeMode: 'sistema', since: 1 });
+    const p = sanitize({ name: 5, avatar: 'zzz', themeMode: 'roxo', since: 'x', entrada: 'voz' as never }, 1);
+    expect(p).toEqual({ name: '', avatar: 'distancias', themeMode: 'sistema', since: 1, entrada: 'regua' });
   });
   it('persiste e avisa assinantes', () => {
     const kv = memoryKV();
